@@ -91,6 +91,8 @@ class Flag:
     type_id: FlagTypeId = _NO_FLAG_TYPE_ID
     setter: str = ""
     requestee: str = ""
+    creation_date: datetime.datetime = _EPOCH
+    modification_date: datetime.datetime = _EPOCH
 
     @property
     def granted(self) -> bool | None:
@@ -114,6 +116,12 @@ def parse_flag(raw: RawFlag) -> Flag:
         type_id=raw.get("type_id", _NO_FLAG_TYPE_ID),
         setter=raw.get("setter", ""),
         requestee=raw.get("requestee", ""),
+        creation_date=_datetime(raw["creation_date"])
+        if "creation_date" in raw
+        else _EPOCH,
+        modification_date=_datetime(raw["modification_date"])
+        if "modification_date" in raw
+        else _EPOCH,
     )
 
 

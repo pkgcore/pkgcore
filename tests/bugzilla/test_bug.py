@@ -45,7 +45,7 @@ RAW_BUG = {
             "type_id": 6,
             "setter": "nattka@gentoo.org",
             "creation_date": "2024-01-02T03:04:05Z",
-            "modification_date": "2024-01-02T03:04:05Z",
+            "modification_date": "2024-01-03T04:05:06Z",
         }
     ],
     "deadline": None,
@@ -116,6 +116,12 @@ class TestParseBug:
                 id=51984,
                 type_id=6,
                 setter="nattka@gentoo.org",
+                creation_date=datetime.datetime(
+                    2024, 1, 2, 3, 4, 5, tzinfo=datetime.UTC
+                ),
+                modification_date=datetime.datetime(
+                    2024, 1, 3, 4, 5, 6, tzinfo=datetime.UTC
+                ),
             ),
         )
 

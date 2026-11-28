@@ -2,6 +2,16 @@
 Release Notes
 =============
 
+-----------------------------
+pkgcore 0.12.51 (unreleased)
+-----------------------------
+
+Features
+~~~~~~~~
+
+- ``pkgcore.bugzilla.Flag``: parse ``creation_date`` and ``modification_date``
+  (Arthur Zamarin)
+
 ----------------------------
 pkgcore 0.12.50 (2026-11-18)
 ----------------------------

@@ -362,35 +362,38 @@ class base(metadata.package):
 
     @DynamicGetattrSetter.register
     def required_use(self):
-        if self.eapi.options.has_required_use:
-            data = self.data.pop("REQUIRED_USE", "")
-            if data:
-                operators = {
-                    "||": boolean.OrRestriction,
-                    "": boolean.AndRestriction,
-                    "^^": boolean.JustOneRestriction,
-                }
+        # pop even if EAPI unsupported- free the memory.
+        data = self.data.pop("REQUIRED_USE", "")
+        options = self.eapi.options
 
-                def _invalid_op(msg, *args):
-                    raise metadata_errors.MetadataException(
-                        self, "eapi", f"REQUIRED_USE: {msg}"
-                    )
+        if not options.has_required_use or not data:
+            return conditionals.DepSet()
 
-                if self.eapi.options.required_use_one_of:
-                    operators["??"] = boolean.AtMostOneOfRestriction
-                else:
-                    operators["??"] = partial(
-                        _invalid_op, f"EAPI '{self.eapi}' doesn't support '??' operator"
-                    )
+        operators = {
+            "||": boolean.OrRestriction,
+            "": boolean.AndRestriction,
+            "^^": boolean.JustOneRestriction,
+        }
 
-                return conditionals.DepSet.parse(
-                    data,
-                    values.ContainmentMatch,
-                    operators=operators,
-                    element_func=self._mk_required_use_node,
-                    attr="REQUIRED_USE",
-                )
-        return conditionals.DepSet()
+        def _invalid_op(msg, *args):
+            raise metadata_errors.MetadataException(
+                self, "eapi", f"REQUIRED_USE: {msg}"
+            )
+
+        if options.required_use_one_of:
+            operators["??"] = boolean.AtMostOneOfRestriction
+        else:
+            operators["??"] = partial(
+                _invalid_op, f"EAPI '{self.eapi}' doesn't support '??' operator"
+            )
+
+        return conditionals.DepSet.parse(
+            data,
+            values.ContainmentMatch,
+            operators=operators,
+            element_func=self._mk_required_use_node,
+            attr="REQUIRED_USE",
+        )
 
     source_repository = klass.alias_attr("repo.repo_id")
 

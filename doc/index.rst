@@ -20,7 +20,7 @@ Contents:
    news
    api
    man
-   dev-notes
+   config
 
 Indices and tables
 ==================

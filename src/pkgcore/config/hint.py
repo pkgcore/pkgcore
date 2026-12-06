@@ -1,4 +1,4 @@
-"""Config introspection support."""
+"""Tooling for annotating configurable callables so it's usable by config."""
 
 __all__ = ("ConfigHint", "configurable")
 
@@ -6,7 +6,25 @@ import typing
 
 
 class ConfigHint:
-    """Hint for introspection supplying overrides."""
+    """Declares how a callable is configured.
+
+    Set as the callable's ``pkgcore_config_type`` attribute, directly or with
+    :func:`configurable`.  Anything not declared is introspected from the
+    callable's signature, unless ``authorative`` is set.
+
+    :ivar types: dict mapping argument names to type strings.
+    :ivar positional: arguments passed positionally.
+    :ivar required: arguments a section must set.
+    :ivar typename: the type the object is available as, as in
+        ``objects.<typename>``.  repo, for example.
+    :ivar doc: description of the type, overriding the callable's docstring.
+    :ivar allow_unknowns: accept settings not in ``types``, as strings.  This is rarely used, it's
+        relevant to things like env variables to pass.
+    :ivar authorative: the hint is complete; skip introspection.
+    :ivar requires_config: name of an argument that receives the config
+        manager instead of a setting.
+    :ivar raw_class: instantiation returns the callable itself, uncalled.
+    """
 
     types: dict[str, str]
     positional: tuple[str, ...]
@@ -63,7 +81,8 @@ class ConfigHint:
 
 
 def configurable(**kwargs):
-    """Decorator version of ConfigHint."""
+    """Decorator setting a :class:`ConfigHint` built from ``kwargs`` as the
+    callable's ``pkgcore_config_type``."""
     hint = ConfigHint(**kwargs)
 
     def decorator(original):

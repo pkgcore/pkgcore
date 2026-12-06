@@ -81,6 +81,8 @@ class CollapseInheritOnly(ConfigurationError):
 
 
 class InstantiationError(ConfigurationError):
+    """Instantiating a section failed; the original exception is chained."""
+
     _txt = "Failed instantiating section %r%s"
 
     def __init__(self, section_name, message=None):

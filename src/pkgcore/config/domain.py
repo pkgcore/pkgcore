@@ -1,8 +1,4 @@
-"""
-base class to derive from for domain objects
-
-Bit empty at the moment
-"""
+"""base class for domain objects."""
 
 __all__ = ("Failure", "MissingFile", "domain")
 

@@ -107,7 +107,7 @@ class ParseConfig(configparser.ConfigParser):
 
 
 class PortageConfig(DictMixin):
-    """Support for portage's config file layout."""
+    """Config reader for portage's configuration."""
 
     __slots__ = ("_config", "dir", "features", "root")
     _supported_repo_types: typing.ClassVar[dict] = {}

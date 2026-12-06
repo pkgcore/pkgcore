@@ -1,6 +1,4 @@
-"""
-ini based configuration format
-"""
+"""reader for ini format pkgcore.conf files."""
 
 __all__ = ("config_from_file",)
 

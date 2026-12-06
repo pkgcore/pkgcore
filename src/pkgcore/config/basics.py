@@ -1,7 +1,8 @@
 """
-configuration subsystem primitives
+Tooling for defining a pkgcore configurable objects, whether
+types, sections, refs, etc.
 
-all callables can/may throw a :class:`pkgcore.config.errors.ConfigurationError`
+All callables can throw arbitrary Exceptions which will be chained as an InstantiationError.  The collapsing implementation will throw a :class:`pkgcore.config.errors.ConfigurationError` if the config sections aren't compatible with the config hint.
 """
 
 __all__ = (
@@ -39,7 +40,15 @@ CO_VARARGS, CO_VARKEYWORDS = 4, 8
 
 
 class ConfigType:
-    """A configurable type.
+    """
+    What a callable accepts as configuration.
+
+    This introspects the callables signature to get the basic
+    definitions, then integrates any ``pkgcore_config_type`` attribute
+    (type :class:`~pkgcore.config.hint.ConfigHint`) that overrides this.
+
+    Note that an ``authorative`` attribute hint disables all introspection,
+    and is the authorative definition of what the configurable accepts.
 
     :ivar name: string specifying the protocol the instantiated object
         conforms to.
@@ -48,6 +57,9 @@ class ConfigType:
     :ivar positional: container holding positional arguments.
     :ivar required: container holding required arguments.
     :ivar allow_unknowns: controls whether unknown settings should error.
+    :ivar requires_config: name of the argument receiving the config manager,
+        or False.
+    :ivar raw_class: if set, instantiation returns the callable uncalled.
     """
 
     callable: typing.Callable
@@ -170,7 +182,10 @@ class ConfigType:
 
 
 class LazySectionRef:
-    """Abstract base class for lazy-loaded section references."""
+    """A reference to another section, collapsed and instantiated on demand.
+
+    Effectively it's the same as a `ref:` usage, it just delays instantiation until the first access.
+    """
 
     typename: str
 
@@ -204,6 +219,8 @@ class LazySectionRef:
 
 
 class LazyNamedSectionRef(LazySectionRef):
+    """Lazy reference to a section by name."""
+
     name: str
 
     def __init__(self, central, typename: str, name: str) -> None:
@@ -218,6 +235,11 @@ class LazyNamedSectionRef(LazySectionRef):
 
 
 class LazyUnnamedSectionRef(LazySectionRef):
+    """Lazy reference to an inlined section component.
+
+    This is used by translators and tests to avoid defining a new section, instead just definition it
+    directly for the consuming value."""
+
     def __init__(self, central, typename: str, section) -> None:
         super().__init__(central, typename)
         self.section = section
@@ -230,7 +252,15 @@ class LazyUnnamedSectionRef(LazySectionRef):
 
 
 class ConfigSection(ABC):
-    """Single Config section, returning typed values from a key."""
+    """A section that carries section definitions to integrate.
+
+    This is primarily used by `autoload` sections; this type of section
+    when instantiated results in another configuration source, another set of section
+    mappings that the ConfigManager integrates.
+
+    The canonical usage of things like this, is a pkgcore ini config that states "load
+    this portage configuration".
+    """
 
     @abstractmethod
     def __contains__(self, name: str) -> bool:

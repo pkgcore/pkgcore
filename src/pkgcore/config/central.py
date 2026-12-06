@@ -1,6 +1,9 @@
-"""Collapse multiple config-sources and instantiate from them.
+"""
+This is the primary API interface external uses, specifically ConfigManager.
 
-A lot of extra documentation on this is in dev-notes/config.rst.
+This is the machinery that manages the underlying configuration sections, converting
+it into objects that end user API usage consume.  It is the decoupling of configuration
+from consumption.
 """
 
 __all__ = (
@@ -76,14 +79,19 @@ class _ConfigStack(defaultdict[str, list[typing.Any]]):
 
 
 class CollapsedConfig:
-    """A collapsed config section.
+    """The finalized, collapsed, section data from config sources.
+
+    This object is the final step of an instantiation- it states what to invoke,
+    and it holds all parameters that will be passed.
+
+    :meth:`instantiate` creates the object.
 
     :type type: :obj:`basics.ConfigType`
     :ivar type: Our type.
     :type config: dict
     :ivar config: The supplied configuration values.
     :ivar debug: if True exception wrapping is disabled.
-    :ivar default: True if this section is a default.
+    :ivar default: see :meth:`ConfigManager.get_default`.
     :type name: C{str} or C{None}
     :ivar name: our section name or C{None} for an anonymous section.
     """
@@ -124,6 +132,7 @@ class CollapsedConfig:
         self.manager = manager
 
     def instantiate(self) -> typing.Any:
+        """Reify the object described by this configuration."""
         if self._instance is None:
             try:
                 self._instance = self._instantiate()
@@ -278,17 +287,15 @@ class CompatConfigManager:
 
 
 class ConfigManager:
-    """Combine config type definitions and configuration sections.
+    """API surface exposed to end users.
 
-    Creates instances of a requested type and name by pulling the
-    required data from any number of provided configuration sources.
+    A ConfigManager is given various config sources, and does the collapsing, rendering,
+    and instantiation of that data to create the objects (like a domain, for example)
+    that end user's consume via the API this exposes.  Think of this as translation layer
+    between the pkgcore internal representation, and what the end user needs for a sane
+    API.
 
-    The following special type names are recognized:
-      - configsection: instantiated and used the same way as an entry in the
-        configs :obj:`__init__` arg.
-
-    These "magic" typenames are only recognized if they are used by a
-    section with a name starting with "autoload".
+    See the config doc for implementation particulars.
     """
 
     def __init__(self, configs=(), debug: bool = False):
@@ -563,9 +570,15 @@ class ConfigManager:
         return mappings.ImmutableDict(conf)
 
     def get_default(self, type_name: str) -> typing.Any | None:
-        """Finds the configuration specified default obj of type_name.
+        """Return the default object of a type.
 
-        Returns C{None} if no defaults.
+        See the config doc for the particulars; for any given object type, one section
+        can mark itself as `default`.  This is rarely used for anything other than domains.  Most configuration specifies the domain at '/' as 'default', thus
+        for pkgcore CLI tools there's no need to pass the `--domain` argument to specify that.
+
+        :return: the instantiated object, or None if the type has no default.
+        :raises ConfigurationError: if several sections of the type set
+            ``default``, or the default can't be collapsed or instantiated.
         """
         try:
             defaults = self.types.get(type_name, {}).items()

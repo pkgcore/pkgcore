@@ -1,4 +1,10 @@
-"""configuration subsystem"""
+"""configuration subsystem
+
+For API consumers, :func:`load_config` is what you should use.
+
+For devs implementing new capabilities in pkgcore, see the
+config doc.
+"""
 
 __all__ = ("load_config",)
 

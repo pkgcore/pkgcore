@@ -2,6 +2,7 @@ import pytest
 
 from pkgcore.config import basics, central, errors
 from pkgcore.config.hint import ConfigHint, configurable
+from pkgcore.test.config import assert_config_type
 
 
 def passthrough(*args, **kwargs):
@@ -111,6 +112,13 @@ class TestConfigTypeFromFunction:
         assert test_type.required == ("one",)
 
 
+class TestConfigType:
+    def test_eq(self):
+        assert basics.ConfigType(nonopt) == basics.ConfigType(nonopt)
+        assert basics.ConfigType(nonopt) != basics.ConfigType(alltypes)
+        assert basics.ConfigType(nonopt) != object()
+
+
 class TestConfigTypeFromClass:
     def _test_basics(self, klass, name, two_override=None):
         test_type = basics.ConfigType(klass)
@@ -193,6 +201,10 @@ class TestConfigHint:
         assert "spork" == stuff.pkgcore_config_type.typename
         assert "str" == basics.ConfigType(stuff).types["foon"]
         assert (("spork",), {}) == stuff("spork")
+
+    def test_clone_unknown_attr(self):
+        with pytest.raises(TypeError):
+            ConfigHint().clone(nonexistent=True)
 
     def test_clone(self):
         c = ConfigHint(
@@ -433,3 +445,11 @@ def test_parse_config_file(tmp_path):
         return f.read()
 
     assert "foon" == basics.parse_config_file(fp, parser)
+
+    assert_config_type(
+        basics.parse_config_file,
+        typename="configsection",
+        types={"parser": "callable", "path": "str"},
+        positional=["path", "parser"],
+        required=["path", "parser"],
+    )

@@ -1,7 +1,8 @@
 from types import SimpleNamespace
 
-from pkgcore.binpkg.repository import BinPkg, force_unpacking
+from pkgcore.binpkg.repository import BinPkg, force_unpacking, tree
 from pkgcore.merge import engine
+from pkgcore.test.config import assert_config_type
 
 
 class TestBinPkg:
@@ -18,3 +19,12 @@ class TestBinPkg:
         factory = object.__new__(BinPkg)
         factory._add_format_triggers(pkg, op_inst, object(), engine_inst)
         assert len(registered) == 1
+
+    def test_config_api(self):
+        assert_config_type(
+            tree,
+            typename="repo",
+            types={"cache_version": "str", "location": "str", "repo_id": "str"},
+            positional=["location"],
+            required=["location"],
+        )

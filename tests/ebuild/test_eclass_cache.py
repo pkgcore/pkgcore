@@ -6,6 +6,7 @@ from snakeoil import data_source
 from snakeoil.chksum import LazilyHashedPath
 
 from pkgcore.ebuild import eclass_cache
+from pkgcore.test.config import assert_config_type
 
 
 class FakeEclassCache(eclass_cache.base):
@@ -75,6 +76,15 @@ class TestEclassCache(TestBase):
         assert self.ec.get_eclass("foon") is None
         assert self.ec.get_eclass("foon-eclass") is None
 
+    def test_config_api(self):
+        assert_config_type(
+            eclass_cache.cache,
+            typename="eclass_cache",
+            types={"location": "str", "path": "str"},
+            positional=["path"],
+            required=["path"],
+        )
+
 
 class TestStackedCaches(TestEclassCache):
     @pytest.fixture(autouse=True)
@@ -92,3 +102,16 @@ class TestStackedCaches(TestEclassCache):
         self.ec_locs = {"eclass1": str(loc1), "eclass2": str(loc2)}
         # make a shadowed file to verify it's not seen
         (loc2 / "eclass1.eclass").touch()
+
+    def test_config_api(self):
+        assert_config_type(
+            eclass_cache.StackedCaches,
+            typename="eclass_cache",
+            types={
+                "caches": "refs:eclass_cache",
+                "eclassdir": "str",
+                "location": "str",
+            },
+            positional=["caches"],
+            required=["caches"],
+        )

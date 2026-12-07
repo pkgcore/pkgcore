@@ -3,6 +3,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, cvs
+from pkgcore.test.config import assert_config_type
 
 
 class TestCVSSyncer:
@@ -51,3 +52,19 @@ class TestCVSSyncer:
                 assert o.uri == ":ext:dar"
                 assert o.env["CVSROOT"] == ":ext:dar"
                 assert o.env["CVS_RSH"] == "/bin/sh"
+
+    def test_config_api(self):
+        assert_config_type(
+            cvs.cvs_syncer,
+            typename="syncer",
+            types={
+                "basedir": "str",
+                "opts": "str",
+                "path": "str",
+                "raw_uri": "str",
+                "uri": "str",
+                "usersync": "bool",
+            },
+            positional=["basedir", "raw_uri"],
+            required=["basedir", "raw_uri"],
+        )

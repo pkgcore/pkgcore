@@ -7,6 +7,7 @@ from pkgcore.ebuild import profiles
 from pkgcore.ebuild.atom import atom
 from pkgcore.fs.livefs import iter_scan
 from pkgcore.restrictions import packages
+from pkgcore.test.config import assert_config_type
 from pkgcore.test.misc import FakePkg
 
 from .test_profiles import profile_mixin
@@ -271,4 +272,30 @@ class TestDomain:
             # The '**' needs validation pkgcore internally translates this
             # into the correct restriction (AlwaysTrue)
             (atom("dev-util/test-unstable"), ("**")),
+        )
+
+    def test_config_api(self):
+        assert_config_type(
+            domain_mod.domain,
+            typename="domain",
+            types={
+                "CBUILD": "str",
+                "CCACHE_DIR": "str",
+                "CFLAGS": "str",
+                "CHOST": "str",
+                "CTARGET": "str",
+                "DISTCC_DIR": "str",
+                "DISTCC_PATH": "str",
+                "PATH": "str",
+                "PORTAGE_TMPDIR": "str",
+                "config_dir": "str",
+                "prefix": "str",
+                "profile": "ref:profile",
+                "repos": "lazy_refs:repo",
+                "root": "str",
+                "vdb": "lazy_refs:repo",
+            },
+            positional=["profile", "repos", "vdb"],
+            required=["repos", "profile", "vdb"],
+            allow_unknowns=True,
         )

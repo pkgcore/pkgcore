@@ -5,6 +5,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.fetch import custom, errors, fetchable
+from pkgcore.test.config import assert_config_type
 
 
 @pytest.fixture
@@ -150,6 +151,24 @@ class TestFetch:
         with mock.patch("pkgcore.fetch.custom.subprocess.run", side_effect=fake_run):
             assert fetcher.fetch(target) == expected_path
         assert len(calls) == attempts
+
+    def test_config_api(self):
+        assert_config_type(
+            custom.fetcher,
+            typename="fetcher",
+            types={
+                "attempts": "int",
+                "command": "str",
+                "distdir": "str",
+                "readonly": "bool",
+                "required_chksums": "list",
+                "resume_command": "str",
+                "userpriv": "bool",
+            },
+            positional=["distdir", "command"],
+            required=["distdir", "command"],
+            allow_unknowns=True,
+        )
 
 
 class TestCommand:

@@ -3,6 +3,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, bzr
+from pkgcore.test.config import assert_config_type
 
 
 class TestBzrSyncer:
@@ -27,3 +28,10 @@ class TestBzrSyncer:
             which.return_value = "bzr"
             o = bzr.bzr_syncer(str(self.repo_path), "bzr+http://dar")
             assert o.uri == "http://dar"
+
+    def test_config_api(self):
+        assert_config_type(
+            bzr.bzr_syncer,
+            typename="syncer",
+            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+        )

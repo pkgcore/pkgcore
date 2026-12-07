@@ -1,5 +1,6 @@
 from pkgcore.pkgsets import installed
 from pkgcore.repository.util import SimpleTree
+from pkgcore.test.config import assert_config_type
 
 
 class FakePkg:
@@ -42,3 +43,23 @@ class TestInstalled:
             "dev-util/bsdiff-1.2",
             "dev-util/bsdiff-1.3",
         }
+
+    def test_config_api(self):
+        assert_config_type(
+            installed.Installed,
+            typename="pkgset",
+            types={"vdb": "refs:repo"},
+            positional=["vdb"],
+            required=["vdb"],
+        )
+
+
+class TestVersionedInstalled:
+    def test_config_api(self):
+        assert_config_type(
+            installed.VersionedInstalled,
+            typename="pkgset",
+            types={"vdb": "refs:repo"},
+            positional=["vdb"],
+            required=["vdb"],
+        )

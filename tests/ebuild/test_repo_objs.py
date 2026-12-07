@@ -7,8 +7,10 @@ from snakeoil.data_source import data_source
 from snakeoil.fileutils import touch
 from snakeoil.mappings import ImmutableDict
 
+from pkgcore.config import basics, central
 from pkgcore.ebuild import atom, repo_objs
 from pkgcore.repository import errors as repo_errors
+from pkgcore.test.config import assert_config_type
 
 
 class TestMetadataXml:
@@ -590,6 +592,31 @@ class TestRepoConfig:
             self.repo_path, repo_objs.RepoConfig.layout_offset
         )
         self.eapi_path = os.path.join(self.profiles_base, "eapi")
+
+    @pytest.mark.parametrize("exists", (True, False), ids=("existing", "nonexistent"))
+    def test_config_instantiation(self, exists):
+        if exists:
+            os.mkdir(self.profiles_base)
+            location = self.repo_path
+        else:
+            location = os.path.join(self.repo_path, "nonexistent")
+        manager = central.ConfigManager(
+            [
+                {
+                    "conf:test": basics.HardCodedConfigSection(
+                        {
+                            "class": repo_objs.RepoConfig,
+                            "config_name": "test",
+                            "location": location,
+                        }
+                    )
+                }
+            ]
+        )
+        repo_config = manager.objects.repo_config["conf:test"]
+        assert isinstance(repo_config, repo_objs.RepoConfig)
+        assert repo_config.location == location
+        assert repo_config.config_name == "test"
 
     def test_nonexistent_repo(self):
         # Newly configured, nonexistent repos shouldn't cause issues.
@@ -1180,6 +1207,20 @@ class TestRepoConfig:
         repo_config = repo_objs.RepoConfig(self.repo_path)
         assert repo_config.updates == expected_updates
 
+    def test_config_api(self):
+        assert_config_type(
+            repo_objs.RepoConfig,
+            typename="repo_config",
+            types={
+                "config_name": "str",
+                "location": "str",
+                "profiles_base": "str",
+                "syncer": "lazy_ref:syncer",
+            },
+            positional=["location"],
+            required=["location"],
+        )
+
 
 class TestProfiles:
     @staticmethod
@@ -1210,4 +1251,20 @@ class TestProfiles:
         assert str(tmp_path / "master/profiles/default/linux/amd64") in profiles
         assert profiles[str(tmp_path / "overlay/profiles/overlay/amd64")].path == (
             "overlay/amd64"
+        )
+
+
+class TestSquashfsRepoConfig:
+    def test_config_api(self):
+        assert_config_type(
+            repo_objs.SquashfsRepoConfig,
+            typename="repo_config",
+            types={
+                "config_name": "str",
+                "location": "str",
+                "sqfs_file": "str",
+                "syncer": "lazy_ref:syncer",
+            },
+            positional=["sqfs_file", "location"],
+            required=["sqfs_file", "location"],
         )

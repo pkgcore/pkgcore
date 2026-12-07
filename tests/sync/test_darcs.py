@@ -3,6 +3,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, darcs
+from pkgcore.test.config import assert_config_type
 
 
 class TestDarcsSyncer:
@@ -27,3 +28,10 @@ class TestDarcsSyncer:
             which.return_value = "bzr"
             o = darcs.darcs_syncer(str(self.repo_path), "darcs+http://dar")
             assert o.uri == "http://dar"
+
+    def test_config_api(self):
+        assert_config_type(
+            darcs.darcs_syncer,
+            typename="syncer",
+            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+        )

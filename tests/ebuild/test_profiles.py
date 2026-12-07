@@ -13,6 +13,7 @@ from pkgcore.ebuild.atom import atom
 from pkgcore.ebuild.cpv import CPV
 from pkgcore.ebuild.misc import chunked_data
 from pkgcore.restrictions import packages
+from pkgcore.test.config import assert_config_type
 
 atrue = packages.AlwaysTrue
 
@@ -1848,6 +1849,15 @@ class TestOnDiskProfile(profile_mixin):
         assert normpath(p.basepath) == normpath(str(base))
         assert normpath(p.profile) == normpath(str(base / "1"))
 
+    def test_config_api(self):
+        assert_config_type(
+            profiles.OnDiskProfile,
+            typename="profile",
+            types={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
+            positional=["basepath", "profile"],
+            required=["basepath", "profile"],
+        )
+
 
 class TestProfileEapiDefault:
     """EAPI 9 profile-eapi-default: profile dirs without an eapi file inherit
@@ -1965,3 +1975,19 @@ def test_repo_parent_outside_a_repo(tmp_path, monkeypatch, caplog):
     assert [x.path for x in node.parents] == [str(repo / "profiles" / "base")]
     assert "bad profile parent 'other:base': unknown repo 'other'" in caplog.text
     assert "bad profile parent ':base': not in a repo" in caplog.text
+
+
+class TestUserProfile:
+    def test_config_api(self):
+        assert_config_type(
+            profiles.UserProfile,
+            typename="profile",
+            types={
+                "load_profile_base": "bool",
+                "parent_path": "str",
+                "parent_profile": "str",
+                "user_path": "str",
+            },
+            positional=["user_path", "parent_path", "parent_profile"],
+            required=["user_path", "parent_path", "parent_profile"],
+        )

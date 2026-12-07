@@ -6,6 +6,7 @@ import pytest
 
 from pkgcore.sync import base
 from pkgcore.sync.tar import tar_syncer
+from pkgcore.test.config import assert_config_type
 
 
 class TestTarSyncer:
@@ -40,6 +41,21 @@ class TestTarSyncer:
         )
         syncer = tar_syncer(str(tmp_path / "repo"), "https://example.org/repo.tar.gz")
         assert syncer.sync()
+
+    def test_config_api(self):
+        assert_config_type(
+            tar_syncer,
+            typename="syncer",
+            types={
+                "basedir": "str",
+                "opts": "str",
+                "path": "str",
+                "uri": "str",
+                "usersync": "bool",
+            },
+            positional=["basedir", "uri"],
+            required=["basedir", "uri"],
+        )
 
 
 @pytest.mark_network

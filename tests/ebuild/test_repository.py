@@ -12,6 +12,7 @@ from pkgcore.ebuild.atom import atom
 from pkgcore.package.errors import MetadataException
 from pkgcore.repository import errors
 from pkgcore.restrictions import packages
+from pkgcore.test.config import assert_config_type
 
 
 class TestUnconfiguredTree:
@@ -252,6 +253,24 @@ class TestUnconfiguredTree:
             atom("dev-python/snakeoil"),
         }
         assert "line 4: parsing error:" in caplog.text
+
+    def test_config_api(self):
+        assert_config_type(
+            repository.UnconfiguredTree,
+            typename="repo",
+            types={
+                "allow_missing_manifests": "bool",
+                "cache": "refs:cache",
+                "default_mirrors": "list",
+                "eclass_cache": "ref:eclass_cache",
+                "location": "str",
+                "masters": "refs:repo",
+                "package_cache": "bool",
+                "repo_config": "ref:repo_config",
+            },
+            positional=["location"],
+            required=["location"],
+        )
 
 
 class TestSlavedTree(TestUnconfiguredTree):
@@ -499,3 +518,21 @@ def test_regen_after_failed_eclass_preload(repo, tmp_path):
     assert helper.ebp._preload_eclass(str(broken), async_req=True)
     assert helper(pkg2)
     assert helper(pkg1)
+
+
+def test_tree():
+    assert_config_type(
+        repository.tree,
+        typename="repo",
+        types={
+            "allow_missing_manifests": "bool",
+            "cache": "refs:cache",
+            "config": "str",
+            "default_mirrors": "list",
+            "eclass_cache": "ref:eclass_cache",
+            "repo_config": "ref:repo_config",
+        },
+        positional=["config", "repo_config"],
+        required=["repo_config"],
+        requires_config="config",
+    )

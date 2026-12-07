@@ -7,6 +7,7 @@ import pytest
 
 from pkgcore.sync import base, rsync
 from pkgcore.sync.tar import tar_syncer
+from pkgcore.test.config import assert_config_type
 
 
 def fake_ips(num):
@@ -87,9 +88,49 @@ class TestRsyncSyncer:
         assert str(excinfo.value).startswith("DNS resolution failed")
         run.assert_not_called()
 
+    def test_config_api(self, run, getaddrinfo):
+        assert_config_type(
+            rsync.rsync_syncer,
+            typename="syncer",
+            types={
+                "basedir": "str",
+                "compress": "bool",
+                "conn_timeout": "str",
+                "excludes": "list",
+                "extra_opts": "list",
+                "includes": "list",
+                "opts": "list",
+                "proxy": "str",
+                "retries": "str",
+                "uri": "str",
+                "usersync": "bool",
+            },
+            positional=["basedir", "uri"],
+            required=["basedir", "uri"],
+        )
+
 
 class TestRsyncTimestampSyncer(TestRsyncSyncer):
     _syncer_class = rsync.rsync_timestamp_syncer
+
+    def test_config_api(self):
+        assert_config_type(
+            rsync.rsync_timestamp_syncer,
+            typename="syncer",
+            types={
+                "basedir": "str",
+                "compress": "bool",
+                "conn_timeout": "str",
+                "excludes": "list",
+                "extra_opts": "list",
+                "includes": "list",
+                "opts": "list",
+                "proxy": "str",
+                "retries": "str",
+                "uri": "str",
+                "usersync": "bool",
+            },
+        )
 
 
 @pytest.mark_network

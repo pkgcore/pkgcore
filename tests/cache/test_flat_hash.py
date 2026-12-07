@@ -6,6 +6,7 @@ from snakeoil.chksum import LazilyHashedPath
 
 from pkgcore.cache import errors, flat_hash
 from pkgcore.ebuild import repo_objs, repository
+from pkgcore.test.config import assert_config_type
 
 from . import test_base
 
@@ -100,6 +101,36 @@ class TestFlatHash:
         for key, raw_data in self.test_data:
             d = dict(raw_data)
             db[key] = d
+
+    def test_config_api(self):
+        assert_config_type(
+            flat_hash.database,
+            typename="cache",
+            types={
+                "auxdbkeys": "list",
+                "label": "str",
+                "location": "str",
+                "readonly": "bool",
+            },
+            positional=["location"],
+            required=["location"],
+        )
+
+
+class TestMd5Cache:
+    def test_config_api(self):
+        assert_config_type(
+            flat_hash.md5_cache,
+            typename="cache",
+            types={
+                "auxdbkeys": "list",
+                "label": "str",
+                "location": "str",
+                "readonly": "bool",
+            },
+            positional=["location"],
+            required=["location"],
+        )
 
 
 def test_regen_keeps_rsync_manifests(repo):

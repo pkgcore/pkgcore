@@ -3,6 +3,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, git_svn
+from pkgcore.test.config import assert_config_type
 
 
 class TestGitSVNSyncer:
@@ -29,3 +30,10 @@ class TestGitSVNSyncer:
             which.return_value = "git"
             o = git_svn.git_svn_syncer(str(self.repo_path), "git+svn+http://dar")
             assert o.uri == "http://dar"
+
+    def test_config_api(self):
+        assert_config_type(
+            git_svn.git_svn_syncer,
+            typename="syncer",
+            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+        )

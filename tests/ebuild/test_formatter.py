@@ -1,7 +1,16 @@
 from snakeoil.test.argparse_helpers import Bold, Color, FakeStreamFormatter, Reset
 
 from pkgcore.ebuild.atom import atom
-from pkgcore.ebuild.formatter import BasicFormatter, PkgcoreFormatter, PortageFormatter
+from pkgcore.ebuild.formatter import (
+    BasicFormatter,
+    CountingFormatter,
+    Formatter,
+    PkgcoreFormatter,
+    PortageFormatter,
+    PortageVerboseFormatter,
+    VerboseFormatter,
+)
+from pkgcore.test.config import assert_config_type
 from pkgcore.test.misc import FakePkg, FakeRepo
 
 
@@ -137,6 +146,9 @@ class TestBasicFormatter(BaseFormatterTest):
         )
         self.assertOut("app-arch/bzip2")
 
+    def test_config_api(self):
+        assert_config_type(BasicFormatter, typename="pmerge_formatter", raw_class=True)
+
 
 class TestPkgcoreFormatter(BaseFormatterTest):
     formatterClass = PkgcoreFormatter
@@ -180,6 +192,11 @@ class TestPkgcoreFormatter(BaseFormatterTest):
             )
         )
         self.assertOut("replace dev-util/diffball-1.1, dev-util/diffball-1.2::gentoo")
+
+    def test_config_api(self):
+        assert_config_type(
+            PkgcoreFormatter, typename="pmerge_formatter", raw_class=True
+        )
 
 
 class CountingFormatterTest(BaseFormatterTest):
@@ -1154,6 +1171,11 @@ class TestPortageFormatter(BaseFormatterTest):
             Reset(),
         )
 
+    def test_config_api(self):
+        assert_config_type(
+            PortageFormatter, typename="pmerge_formatter", raw_class=True
+        )
+
 
 class TestPortageVerboseFormatter(TestPortageFormatter):
     def newFormatter(self, **kwargs):
@@ -1738,6 +1760,11 @@ class TestPortageVerboseFormatter(TestPortageFormatter):
         self.formatter.end()
         self.assertOut("\nTotal: 2 packages (2 new)\n\n", suffix=[""])
 
+    def test_config_api(self):
+        assert_config_type(
+            PortageVerboseFormatter, typename="pmerge_formatter", raw_class=True
+        )
+
 
 class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
     suffix = [Color("fg", "cyan"), " [1]\n"]
@@ -1805,4 +1832,23 @@ class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
             Reset(),
             " /var/gentoo/repos/repo3\n",
             suffix=[""],
+        )
+
+
+class TestFormatter:
+    def test_config_api(self):
+        assert_config_type(Formatter, typename="pmerge_formatter", raw_class=True)
+
+
+class TestCountingFormatter:
+    def test_config_api(self):
+        assert_config_type(
+            CountingFormatter, typename="pmerge_formatter", raw_class=True
+        )
+
+
+class TestVerboseFormatter:
+    def test_config_api(self):
+        assert_config_type(
+            VerboseFormatter, typename="pmerge_formatter", raw_class=True
         )

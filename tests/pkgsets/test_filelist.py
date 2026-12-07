@@ -7,6 +7,7 @@ from pkgcore import os_data
 from pkgcore.config import errors
 from pkgcore.ebuild.atom import atom
 from pkgcore.pkgsets import filelist
+from pkgcore.test.config import assert_config_type
 
 
 class TestFileList:
@@ -105,6 +106,16 @@ class TestFileList:
         with pytest.raises(errors.ParsingError):
             sorted(a)
 
+    def test_config_api(self):
+        assert_config_type(
+            filelist.FileList,
+            typename="pkgset",
+            types={"gid": "int", "location": "str", "mode": "int"},
+            positional=["location"],
+            required=["location"],
+            requires_config="config",
+        )
+
 
 class TestWorldFile(TestFileList):
     kls = staticmethod(filelist.WorldFile)
@@ -135,3 +146,11 @@ class TestWorldFile(TestFileList):
         s = self.gen_pkgset(tmp_path, "@world\ndev-util/bsdiff")
         assert [str(x) for x in s] == ["dev-util/bsdiff"]
         assert "set item 'world'" in caplog.text
+
+    def test_config_api(self):
+        assert_config_type(
+            filelist.WorldFile,
+            typename="pkgset",
+            types={"gid": "int", "location": "str", "mode": "int"},
+            requires_config="config",
+        )

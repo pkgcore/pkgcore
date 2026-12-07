@@ -4,6 +4,7 @@ import pytest
 
 from pkgcore.sync import base
 from pkgcore.sync.sqfs import sqfs_syncer
+from pkgcore.test.config import assert_config_type
 
 
 class TestSqfsSyncer:
@@ -22,6 +23,21 @@ class TestSqfsSyncer:
 
         o = sqfs_syncer("/tmp/foon", "sqfs+https://repo.lzo.sqfs")
         assert o.uri == "https://repo.lzo.sqfs"
+
+    def test_config_api(self):
+        assert_config_type(
+            sqfs_syncer,
+            typename="syncer",
+            types={
+                "basedir": "str",
+                "opts": "str",
+                "path": "str",
+                "uri": "str",
+                "usersync": "bool",
+            },
+            positional=["basedir", "uri"],
+            required=["basedir", "uri"],
+        )
 
 
 @pytest.mark_network

@@ -6,6 +6,7 @@ import pytest
 
 from pkgcore import os_data
 from pkgcore.sync import base, git, tar
+from pkgcore.test.config import assert_config_type
 
 existing_user = pwd.getpwall()[0].pw_name
 existing_uid = pwd.getpwnam(existing_user).pw_uid
@@ -59,6 +60,21 @@ class TestSyncer:
             assert o.uid == 1234
             assert o.gid == 5678
 
+    def test_config_api(self):
+        assert_config_type(
+            base.Syncer,
+            typename="syncer",
+            types={
+                "default_verbosity": "int",
+                "opts": "str",
+                "path": "str",
+                "uri": "str",
+                "usersync": "bool",
+            },
+            positional=["path", "uri"],
+            required=["path", "uri"],
+        )
+
 
 def test_require_binary_skips_cwd(tmp_path, monkeypatch):
     (binary := tmp_path / "foo").write_text("#!/bin/sh\n")
@@ -107,6 +123,13 @@ class TestExternalSyncer:
         assert run.call_args[1]["user"] == o.uid
         assert run.call_args[1]["group"] == o.gid
 
+    def test_config_api(self, which):
+        assert_config_type(
+            base.ExternalSyncer,
+            typename="syncer",
+            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+        )
+
 
 @mock.patch("shutil.which", return_value="git")
 @mock.patch("pkgcore.sync.base.subprocess.run")
@@ -149,6 +172,13 @@ class TestVcsSyncer:
         syncer.sync(verbosity=-1)
         assert "-q" == run.call_args[0][0][-1]
 
+    def test_config_api(self, run, which):
+        assert_config_type(
+            base.VcsSyncer,
+            typename="syncer",
+            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+        )
+
 
 class TestGenericSyncer:
     def test_init(self):
@@ -157,3 +187,12 @@ class TestGenericSyncer:
 
         syncer = base.GenericSyncer("/", "tar+https://blah.tar.gz")
         assert tar.tar_syncer is syncer.__class__
+
+    def test_config_api(self):
+        assert_config_type(
+            base.GenericSyncer,
+            typename="syncer",
+            types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
+            positional=["basedir", "uri"],
+            required=["basedir", "uri"],
+        )

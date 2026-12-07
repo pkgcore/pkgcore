@@ -3,6 +3,7 @@ import pytest
 from pkgcore.ebuild import atom, cpv
 from pkgcore.pkgsets import glsa
 from pkgcore.restrictions.packages import AlwaysFalse, OrRestriction
+from pkgcore.test.config import assert_config_type
 from pkgcore.test.misc import mk_glsa
 
 pkgs_set = (
@@ -135,3 +136,23 @@ class TestGlsaDirSet:
             assert restrict.match(atom.atom(f"=dev-util/diffball-1:{s}"))
         for s in nonmatches:
             assert not restrict.match(atom.atom(f"=dev-util/diffball-1:{s}"))
+
+    def test_config_api(self):
+        assert_config_type(
+            glsa.GlsaDirSet,
+            typename="pkgset",
+            types={"src": "ref:repo"},
+            positional=["src"],
+            required=["src"],
+        )
+
+
+class TestSecurityUpgrades:
+    def test_config_api(self):
+        assert_config_type(
+            glsa.SecurityUpgrades,
+            typename="pkgset",
+            types={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
+            positional=["ebuild_repo", "vdb", "arch"],
+            required=["ebuild_repo", "vdb", "arch"],
+        )

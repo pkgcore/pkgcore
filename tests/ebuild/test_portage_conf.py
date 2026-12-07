@@ -10,7 +10,8 @@ import pytest
 from pkgcore import const
 from pkgcore import exceptions as base_errors
 from pkgcore.config import errors as config_errors
-from pkgcore.ebuild.portage_conf import PortageConfig
+from pkgcore.ebuild.portage_conf import PortageConfig, SecurityUpgradesViaProfile
+from pkgcore.test.config import assert_config_type
 
 load_make_conf = PortageConfig.load_make_conf
 load_repos_conf = PortageConfig.parse_repos_conf_path
@@ -202,3 +203,13 @@ class TestReposConf:
         assert repos == sym_repos
         assert defaults["main-repo"] == "gentoo"
         assert list(repos.keys()) == ["foo", "bar", "gentoo", "binpkgs"]
+
+
+def test_SecurityUpgradesViaProfile():
+    assert_config_type(
+        SecurityUpgradesViaProfile,
+        typename="pkgset",
+        types={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
+        positional=["ebuild_repo", "vdb", "profile"],
+        required=["ebuild_repo", "vdb", "profile"],
+    )

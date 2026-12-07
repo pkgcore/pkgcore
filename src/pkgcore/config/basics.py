@@ -180,6 +180,20 @@ class ConfigType:
                     f"{self.callable}: {var!r} is in positionals but not in required"
                 )
 
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, ConfigType):
+            return NotImplemented
+        return (
+            self.name == other.name
+            and self.doc == other.doc
+            and self.types == other.types
+            and self.positional == other.positional
+            and self.required == other.required
+            and self.allow_unknowns == other.allow_unknowns
+            and self.requires_config == other.requires_config
+            and self.raw_class == other.raw_class
+        )
+
 
 class LazySectionRef:
     """A reference to another section, collapsed and instantiated on demand.

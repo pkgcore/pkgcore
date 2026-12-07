@@ -9,7 +9,8 @@ def passthrough(*args, **kwargs):
 
 
 def test_invalid_config_types():
-    for var in ("class", "inherit"):
+    """Assert that names taken by sections, aren't used"""
+    for var in ("class", "inherit", "default"):
 
         @configurable(types={var: "str"})
         def testtype():

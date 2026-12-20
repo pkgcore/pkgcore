@@ -226,7 +226,10 @@ def _import_repos(options, out, err):
         config = load_config(location=options.config_path, debug=options.debug)
         configured = overlays.configured_repos(conf_path)
         for repo_name in wave:
-            syncer = config.objects.syncer[f"sync:{repo_name}"]
+            if (syncer := config.objects.syncer.get(f"sync:{repo_name}")) is None:
+                out.write(f"!!! {repo_name} has no syncer configured")
+                failed.append(repo_name)
+                continue
             if not _sync_repo(options, out, err, repo_name, syncer.sync):
                 failed.append(repo_name)
                 continue

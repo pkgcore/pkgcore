@@ -485,34 +485,29 @@ class PortageConfig(DictMixin):
             sync_type = repo_opts.get("sync-type", None)
             sync_uri = repo_opts.get("sync-uri", None)
 
-            if sync_uri:
-                # prefix non-native protocols
-                if sync_type is not None and not sync_uri.startswith(sync_type):
-                    sync_uri = f"{sync_type}+{sync_uri}"
+            if not sync_uri:
+                continue
 
-                d["uri"] = sync_uri
-                d["opts"] = repo_opts.get("sync-opts", "")
+            # prefix non-native protocols
+            if sync_type is not None and not sync_uri.startswith(sync_type):
+                sync_uri = f"{sync_type}+{sync_uri}"
 
-                if sync_type == "rsync":
-                    if rsync_opts is None:
-                        # various make.conf options used by rsync-based syncers
-                        rsync_opts = self._isolate_rsync_opts(make_conf)
-                    d.update(rsync_opts)
-                    if allow_timestamps:
-                        d["class"] = "pkgcore.sync.rsync.rsync_timestamp_syncer"
-                    else:
-                        d["class"] = "pkgcore.sync.rsync.rsync_syncer"
+            d["uri"] = sync_uri
+            d["opts"] = repo_opts.get("sync-opts", "")
+
+            if sync_type == "rsync":
+                if rsync_opts is None:
+                    # various make.conf options used by rsync-based syncers
+                    rsync_opts = self._isolate_rsync_opts(make_conf)
+                d.update(rsync_opts)
+                if allow_timestamps:
+                    d["class"] = "pkgcore.sync.rsync.rsync_timestamp_syncer"
                 else:
-                    d["class"] = "pkgcore.sync.base.GenericSyncer"
-            elif sync_uri is None:
-                # try to autodetect syncing mechanism if sync-uri is missing
-                d["class"] = "pkgcore.sync.base.AutodetectSyncer"
+                    d["class"] = "pkgcore.sync.rsync.rsync_syncer"
             else:
-                # disable syncing if sync-uri is explicitly unset
-                d["class"] = "pkgcore.sync.base.DisabledSync"
+                d["class"] = "pkgcore.sync.base.GenericSyncer"
 
-            name = "sync:" + repo_name
-            self[name] = basics.AutoConfigSection(d)
+            self["sync:" + repo_name] = basics.AutoConfigSection(d)
 
     def _add_sets(self):
         self["world"] = basics.AutoConfigSection(
@@ -691,8 +686,9 @@ class PortageConfig(DictMixin):
             "class": "pkgcore.ebuild.repo_objs.RepoConfig",
             "config_name": repo_name,
             "location": repo_path,
-            "syncer": "sync:" + repo_name,
         }
+        if repo_opts.get("sync-uri"):
+            repo_conf["syncer"] = "sync:" + repo_name
         if repo_dict is not None:
             repo_conf.update(repo_dict)
 

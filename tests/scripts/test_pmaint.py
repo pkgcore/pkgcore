@@ -184,6 +184,9 @@ class FakeSyncers(dict):
         self[key] = syncer = FakeSyncer("/fake", "fake", succeed=self.succeed)
         return syncer
 
+    def get(self, key, default=None):
+        return self[key]
+
 
 class FakeConfig:
     def __init__(self, syncers):
@@ -266,6 +269,10 @@ class TestImportRepos:
             "gentoo.conf"
         ]
         assert syncers["sync:gentoo"].synced
+
+    def test_configured_repo_without_syncer_fails(self, config_dir, out, monkeypatch):
+        monkeypatch.setattr(pmaint, "load_config", lambda **kw: FakeConfig({}))
+        assert self.run(config_dir, out, "gentoo") == ([], ["gentoo"])
 
     def test_unknown_repo_fails(self, config_dir, out, syncers):
         assert self.run(config_dir, out, "nonexistent") == ([], ["nonexistent"])

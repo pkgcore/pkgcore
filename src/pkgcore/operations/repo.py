@@ -158,10 +158,7 @@ class sync_operations(operations_mod.base):
         return syncer
 
     def _cmd_check_support_sync(self):
-        syncer = self._get_syncer(lazy=True)
-        if syncer is not None:
-            return not self._get_syncer().disabled
-        return False
+        return self._get_syncer(lazy=True) is not None
 
 
 class operations(sync_operations):

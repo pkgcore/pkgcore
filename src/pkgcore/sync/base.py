@@ -1,6 +1,4 @@
 __all__ = (
-    "AutodetectSyncer",
-    "DisabledSyncer",
     "ExternalSyncer",
     "GenericSyncer",
     "MissingBinary",
@@ -64,9 +62,6 @@ class Syncer:
     supported_protocols = ()
     supported_exts = ()
 
-    # plugin system uses this.
-    disabled = False
-
     pkgcore_config_type = ConfigHint(
         types={"path": "str", "uri": "str", "opts": "str", "usersync": "bool"},
         typename="syncer",
@@ -86,10 +81,6 @@ class Syncer:
     def parse_uri(uri):
         """Return the real URI with any protocol prefix stripped."""
         return uri
-
-    @classmethod
-    def is_usable_on_filepath(cls, path):
-        return None
 
     def split_users(self, raw_uri):
         """
@@ -126,8 +117,6 @@ class Syncer:
             raise MissingLocalUser(raw_uri, str(exc))
 
     def sync(self, verbosity: int | None = None, force=False):
-        if self.disabled:
-            return False
         kwds = {}
         if self.forcable and force:
             kwds["force"] = True
@@ -265,8 +254,6 @@ def _load_syncers():
             )
         except (ImportError, AttributeError):
             continue
-        if syncer_cls.disabled:
-            continue
         if (
             f := getattr(syncer_cls, "_plugin_disabled_check", None)
         ) is not None and f():
@@ -286,23 +273,3 @@ def GenericSyncer(basedir, uri, **kwargs):
         raise UriError(uri, "no known syncer support")
     # XXX this is random if there is a tie. Should we raise an exception?
     return plugins[-1][1](basedir, uri, **kwargs)
-
-
-class DisabledSyncer(Syncer):
-    disabled = True
-
-    def __init__(self, path, *args, **kwargs):
-        super().__init__(path, uri="")
-
-
-@configurable(types={"basedir": "str", "usersync": "bool"}, typename="syncer")
-def DisabledSync(basedir, *args, **kwargs):
-    return DisabledSyncer(basedir)
-
-
-@configurable(types={"basedir": "str", "usersync": "bool"}, typename="syncer")
-def AutodetectSyncer(basedir, **kwargs):
-    for syncer_cls in _load_syncers():
-        if args := syncer_cls.is_usable_on_filepath(basedir):
-            return syncer_cls(basedir, *args, **kwargs)
-    return DisabledSyncer(basedir, **kwargs)

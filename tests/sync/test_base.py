@@ -157,25 +157,3 @@ class TestGenericSyncer:
 
         syncer = base.GenericSyncer("/", "tar+https://blah.tar.gz")
         assert tar.tar_syncer is syncer.__class__
-
-
-class TestDisabledSyncer:
-    def test_init(self):
-        syncer = base.DisabledSyncer("/foo/bar", "https://blah.git")
-        assert syncer.disabled
-        # syncing should also be disabled
-        assert not syncer.uri
-        assert not syncer.sync()
-
-
-class TestAutodetectSyncer:
-    def test_no_syncer_detected(self, tmp_path):
-        syncer = base.AutodetectSyncer(str(tmp_path))
-        assert isinstance(syncer, base.DisabledSyncer)
-
-    @mock.patch("shutil.which", return_value="git")
-    def test_syncer_detected(self, which, tmp_path):
-        d = tmp_path / ".git"
-        d.mkdir()
-        syncer = base.AutodetectSyncer(str(tmp_path))
-        assert isinstance(syncer, git.git_syncer)

@@ -1,7 +1,6 @@
 __all__ = ("svn_syncer",)
 
 import os
-import subprocess
 
 from . import base
 
@@ -13,26 +12,6 @@ class svn_syncer(base.ExternalSyncer):
         ("svn://", 5),
         ("svn+", 5),
     )
-
-    @classmethod
-    def is_usable_on_filepath(cls, path):
-        svn_path = os.path.join(path, ".svn")
-        if cls.disabled or not os.path.isdir(svn_path):
-            return None
-        ret = subprocess.run(
-            [cls.binary, "info", path], capture_output=True, text=True, check=False
-        )
-        if ret.returncode != 0:
-            # should alert the user somehow
-            return None
-        for line in ret.stdout.splitlines():
-            line = line.strip().split(":", 1)
-            if len(line) != 2:
-                continue
-            if line[0] == "URL":
-                uri = f"svn+{line[1].strip()}"
-                return (cls._rewrite_uri_from_stat(svn_path, uri),)
-        return None
 
     @staticmethod
     def parse_uri(raw_uri):

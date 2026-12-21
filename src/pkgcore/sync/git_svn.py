@@ -1,6 +1,5 @@
 __all__ = ("git_svn_syncer",)
 
-import os
 
 from . import base
 
@@ -12,13 +11,6 @@ class git_svn_syncer(base.VcsSyncer):
         ("git+svn://", 10),
         ("git+svn+", 10),
     )
-
-    @classmethod
-    def is_usable_on_filepath(cls, path):
-        git_svn_path = os.path.join(path, ".git", "svn")
-        if cls.disabled or not os.path.isdir(git_svn_path):
-            return None
-        return (cls._rewrite_uri_from_stat(git_svn_path, "git+svn://"),)
 
     @staticmethod
     def parse_uri(raw_uri):

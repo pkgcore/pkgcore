@@ -1,6 +1,5 @@
 __all__ = ("hg_syncer",)
 
-import os
 
 from . import base
 
@@ -12,13 +11,6 @@ class hg_syncer(base.VcsSyncer):
         ("hg+", 5),
         ("mercurial+", 5),
     )
-
-    @classmethod
-    def is_usable_on_filepath(cls, path):
-        hg_path = os.path.join(path, ".hg")
-        if cls.disabled or not os.path.isdir(hg_path):
-            return None
-        return (cls._rewrite_uri_from_stat(hg_path, "hg+//"),)
 
     @staticmethod
     def parse_uri(raw_uri):

@@ -1,6 +1,5 @@
 __all__ = ("git_syncer",)
 
-import os
 
 from . import base
 
@@ -16,16 +15,6 @@ class git_syncer(base.VcsSyncer):
 
     supported_protocols = ("http://", "https://", "git://", "git@")
     supported_exts = (".git",)
-
-    @classmethod
-    def is_usable_on_filepath(cls, path):
-        git_path = os.path.join(path, ".git")
-        if cls.disabled or not os.path.isdir(git_path):
-            return None
-        # defer to git-svn plugin
-        if os.path.isdir(os.path.join(git_path, "svn")):
-            return None
-        return (cls._rewrite_uri_from_stat(git_path, "git://"),)
 
     @classmethod
     def parse_uri(cls, raw_uri):

@@ -15,7 +15,7 @@ from snakeoil.data_source import local_source
 from snakeoil.klass import jit_attr_ext_method
 from snakeoil.mappings import ImmutableDict, StackedDict
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 
 
 class base:
@@ -84,11 +84,13 @@ class base:
         self.__dict__["_eclass_data_inst_cache"] = WeakValueDictionary()
 
 
+@configurable(
+    typename="eclass_cache",
+    types={"location": "str", "path": "str"},
+    positional=["path"],
+    required=["path"],
+)
 class cache(base):
-    pkgcore_config_type = ConfigHint(
-        types={"path": "str", "location": "str"}, typename="eclass_cache"
-    )
-
     def __init__(self, path, location=None):
         """
         :param location: ondisk location of the tree we're working with
@@ -113,17 +115,18 @@ class cache(base):
         return ImmutableDict(ec)
 
 
+@configurable(
+    typename="eclass_cache",
+    types={"caches": "refs:eclass_cache", "eclassdir": "str", "location": "str"},
+    positional=["caches"],
+    required=["caches"],
+)
 class StackedCaches(base):
     """
     collapse multiple eclass caches into one.
 
     Does L->R searching for eclass matches.
     """
-
-    pkgcore_config_type = ConfigHint(
-        types={"caches": "refs:eclass_cache", "location": "str", "eclassdir": "str"},
-        typename="eclass_cache",
-    )
 
     def __init__(self, caches, **kwds):
         """

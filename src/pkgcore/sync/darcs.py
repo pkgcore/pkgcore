@@ -1,8 +1,13 @@
 __all__ = ("darcs_syncer",)
 
+from ..config.hint import configurable
 from . import base
 
 
+@configurable(
+    typename="syncer",
+    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+)
 class darcs_syncer(base.VcsSyncer):
     binary = "darcs"
 

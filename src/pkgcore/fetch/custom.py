@@ -11,7 +11,7 @@ import os
 import subprocess
 from os.path import join as pjoin
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..os_data import portage_gid, portage_uid
 from ..spawn import bash_command, is_userpriv_capable
 from . import base, errors, fetchable
@@ -23,18 +23,22 @@ class MalformedCommand(errors.FetchError):
         self.command = command
 
 
+@configurable(
+    typename="fetcher",
+    types={
+        "attempts": "int",
+        "command": "str",
+        "distdir": "str",
+        "readonly": "bool",
+        "required_chksums": "list",
+        "resume_command": "str",
+        "userpriv": "bool",
+    },
+    positional=["distdir", "command"],
+    required=["distdir", "command"],
+    allow_unknowns=True,
+)
 class fetcher(base.fetcher):
-    pkgcore_config_type = ConfigHint(
-        types={
-            "userpriv": "bool",
-            "required_chksums": "list",
-            "distdir": "str",
-            "command": "str",
-            "resume_command": "str",
-        },
-        allow_unknowns=True,
-    )
-
     def __init__(
         self,
         distdir: str,

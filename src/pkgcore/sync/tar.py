@@ -7,10 +7,23 @@ import subprocess
 import tempfile
 from functools import partial
 
+from ..config.hint import configurable
 from . import base
 from .http import http_syncer
 
 
+@configurable(
+    typename="syncer",
+    types={
+        "basedir": "str",
+        "opts": "str",
+        "path": "str",
+        "uri": "str",
+        "usersync": "bool",
+    },
+    positional=["basedir", "uri"],
+    required=["basedir", "uri"],
+)
 class tar_syncer(http_syncer, base.ExternalSyncer):
     binary = "tar"
 

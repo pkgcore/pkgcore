@@ -13,7 +13,7 @@ from snakeoil.compatibility import IGNORED_EXCEPTIONS
 from snakeoil.iterables import caching_iter
 from snakeoil.klass import GenericEquality
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..ebuild import atom, cpv
 from ..ebuild import restricts as atom_restricts
 from ..log import logger
@@ -22,13 +22,15 @@ from ..repository.util import get_virtual_repos
 from ..restrictions import packages, restriction, values
 
 
+@configurable(
+    typename="pkgset", types={"src": "ref:repo"}, positional=["src"], required=["src"]
+)
 class GlsaDirSet(GenericEquality):
     """generate a pkgset based on GLSA's distributed via a directory.
 
     (rsync tree is the usual source.)
     """
 
-    pkgcore_config_type = ConfigHint(types={"src": "ref:repo"}, typename="pkgset")
     op_translate: typing.ClassVar[dict[str, str]] = {
         "ge": ">=",
         "gt": ">",
@@ -245,12 +247,15 @@ def find_vulnerable_repo_pkgs(glsa_src, repo, grouped=False, arch=None):
             yield restrict, matches
 
 
+@configurable(
+    typename="pkgset",
+    types={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
+    positional=["ebuild_repo", "vdb", "arch"],
+    required=["ebuild_repo", "vdb", "arch"],
+)
 class SecurityUpgrades(GenericEquality):
     """Set of packages for available security upgrades."""
 
-    pkgcore_config_type = ConfigHint(
-        types={"ebuild_repo": "ref:repo", "vdb": "ref:vdb"}, typename="pkgset"
-    )
     __attr_comparison__ = ("arch", "glsa_src", "vdb")
 
     def __init__(self, ebuild_repo, vdb, arch):

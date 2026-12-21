@@ -7,11 +7,17 @@ from pkgcore.scripts import pconfig
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
-@configurable(types={"reff": "ref:spork"})
+@configurable(
+    typename="spork",
+    types={"reff": "ref:spork"},
+    positional=["reff"],
+    required=["reff"],
+)
 def spork(reff):
     """Test thing."""
 
 
+@configurable(typename="foon")
 def foon():
     pass
 
@@ -23,7 +29,6 @@ def pseudospork():
 
 @configurable(
     typename="multi",
-    allow_unknowns=True,
     types={
         "string": "str",
         "boolean": "bool",
@@ -34,6 +39,7 @@ def pseudospork():
         "lazy_refs": "lazy_refs:spork",
         "refs": "refs:spork",
     },
+    allow_unknowns=True,
 )
 def multi(**kwargs):
     """Just something taking all kinds of args."""
@@ -45,7 +51,7 @@ def broken_type(*args):
     """Noop."""
 
 
-@configurable(types={"count": "int"})
+@configurable(typename="counter", types={"count": "int"})
 def counter(count=0):
     """Configurable with an int setting."""
 

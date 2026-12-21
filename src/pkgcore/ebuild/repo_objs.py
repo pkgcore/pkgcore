@@ -38,7 +38,7 @@ from snakeoil.process.namespaces import simple_unshare
 from snakeoil.sequences import unique_stable
 from snakeoil.strings import pluralism
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..exceptions import PermissionDenied
 from ..log import logger
 from ..repository import errors as repo_errors
@@ -810,6 +810,17 @@ class OverlayedProfiles(Profiles):
         return frozenset(chain.from_iterable(self._profiles_instances))
 
 
+@configurable(
+    typename="repo_config",
+    types={
+        "config_name": "str",
+        "location": "str",
+        "profiles_base": "str",
+        "syncer": "lazy_ref:syncer",
+    },
+    positional=["location"],
+    required=["location"],
+)
 class RepoConfig(syncable.tree, immutable.Strict):
     """Configuration data for an ebuild repository."""
 
@@ -826,14 +837,6 @@ class RepoConfig(syncable.tree, immutable.Strict):
         "profile-set",
     )
     supported_cache_formats = ("md5-dict", "pms")
-
-    pkgcore_config_type = ConfigHint(
-        typename="repo_config",
-        types={
-            "config_name": "str",
-            "syncer": "lazy_ref:syncer",
-        },
-    )
 
     def __init__(
         self, location, config_name=None, syncer=None, profiles_base="profiles"
@@ -1224,6 +1227,17 @@ class RepoConfig(syncable.tree, immutable.Strict):
         return frozenset(self.base_profile.pkg_deprecated[1])
 
 
+@configurable(
+    typename="repo_config",
+    types={
+        "config_name": "str",
+        "location": "str",
+        "sqfs_file": "str",
+        "syncer": "lazy_ref:syncer",
+    },
+    positional=["sqfs_file", "location"],
+    required=["sqfs_file", "location"],
+)
 class SquashfsRepoConfig(RepoConfig):
     """Configuration data for an ebuild repository in a squashfs archive.
 

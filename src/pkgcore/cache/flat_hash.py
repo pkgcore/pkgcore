@@ -11,27 +11,26 @@ from os.path import join as pjoin
 
 from snakeoil.fileutils import readlines_utf8
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..ebuild.cpv import VersionedCPV
 from ..ebuild.errors import InvalidCPV
 from . import errors, fs_template
 
 
+# TODO: different way of passing in default auxdbkeys and location
+@configurable(
+    typename="cache",
+    types={
+        "readonly": "bool",
+        "location": "str",
+        "label": "str",
+        "auxdbkeys": "list",
+    },
+    positional=["location"],
+    required=["location"],
+)
 class database(fs_template.FsBased):
     """Stores cache entries in key=value form, stripping newlines."""
-
-    # TODO: different way of passing in default auxdbkeys and location
-    pkgcore_config_type = ConfigHint(
-        types={
-            "readonly": "bool",
-            "location": "str",
-            "label": "str",
-            "auxdbkeys": "list",
-        },
-        required=["location"],
-        positional=["location"],
-        typename="cache",
-    )
 
     autocommits = True
     mtime_in_entry = True
@@ -162,6 +161,12 @@ class database(fs_template.FsBased):
                 yield p[len_base + 1 :]
 
 
+@configurable(
+    typename="cache",
+    types={"auxdbkeys": "list", "label": "str", "location": "str", "readonly": "bool"},
+    positional=["location"],
+    required=["location"],
+)
 class md5_cache(database):
     chf_type = "md5"
     eclass_chf_types = ("md5",)

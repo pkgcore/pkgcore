@@ -2,9 +2,14 @@ __all__ = ("svn_syncer",)
 
 import os
 
+from ..config.hint import configurable
 from . import base
 
 
+@configurable(
+    typename="syncer",
+    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+)
 class svn_syncer(base.ExternalSyncer):
     binary = "svn"
 

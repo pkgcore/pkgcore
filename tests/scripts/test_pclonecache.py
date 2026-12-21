@@ -1,12 +1,11 @@
 from pkgcore.config import basics
-from pkgcore.config.hint import ConfigHint
+from pkgcore.config.hint import configurable
 from pkgcore.scripts import pclonecache
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
+@configurable(typename="cache", types={"readonly": "bool"})
 class Cache:
-    pkgcore_config_type = ConfigHint(typename="cache")
-
     def __init__(self, readonly=True):
         self.readonly = self.frozen = readonly
 

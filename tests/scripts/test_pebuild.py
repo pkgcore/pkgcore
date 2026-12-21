@@ -4,15 +4,19 @@ import pytest
 from snakeoil.test.argparse_helpers import FakeStreamFormatter
 
 from pkgcore.config import basics
-from pkgcore.config.hint import ConfigHint, configurable
+from pkgcore.config.hint import configurable
 from pkgcore.scripts import pebuild
 from pkgcore.test.misc import FakePkg, FakeRepo
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
+@configurable(
+    typename="domain",
+    types={"repo": "ref:repo"},
+    positional=["repo"],
+    required=["repo"],
+)
 class FakeDomain:
-    pkgcore_config_type = ConfigHint(types={"repo": "ref:repo"}, typename="domain")
-
     def __init__(self, repo):
         object.__init__(self)
         self.ebuild_repos_unfiltered = repo

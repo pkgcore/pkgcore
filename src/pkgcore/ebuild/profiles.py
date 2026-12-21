@@ -22,7 +22,7 @@ from snakeoil.mappings import ImmutableDict
 from snakeoil.sequences import split_negations, unique_stable
 
 from ..config import errors
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..fs.livefs import sorted_scan
 from ..log import logger
 from . import const, cpv, misc, repo_objs
@@ -931,13 +931,13 @@ class ProfileStack:
         return frozenset(self._collapse_generic("profile_set", clear=True))
 
 
+@configurable(
+    typename="profile",
+    types={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
+    positional=["basepath", "profile"],
+    required=["basepath", "profile"],
+)
 class OnDiskProfile(ProfileStack):
-    pkgcore_config_type = ConfigHint(
-        types={"basepath": "str", "profile": "str"},
-        required=("basepath", "profile"),
-        typename="profile",
-    )
-
     def __init__(self, basepath, profile, load_profile_base=True):
         super().__init__(pjoin(basepath, profile))
         self.basepath = basepath
@@ -1002,13 +1002,18 @@ class UserProfileNode(ProfileNode, caching=False):
         return ((self.override_path, None, None),)
 
 
+@configurable(
+    typename="profile",
+    types={
+        "load_profile_base": "bool",
+        "parent_path": "str",
+        "parent_profile": "str",
+        "user_path": "str",
+    },
+    positional=["user_path", "parent_path", "parent_profile"],
+    required=["user_path", "parent_path", "parent_profile"],
+)
 class UserProfile(OnDiskProfile):
-    pkgcore_config_type = ConfigHint(
-        types={"user_path": "str", "parent_path": "str", "parent_profile": "str"},
-        required=("user_path", "parent_path", "parent_profile"),
-        typename="profile",
-    )
-
     def __init__(self, user_path, parent_path, parent_profile, load_profile_base=True):
         super().__init__(parent_path, parent_profile, load_profile_base)
         self.node = UserProfileNode(user_path, pjoin(parent_path, parent_profile))

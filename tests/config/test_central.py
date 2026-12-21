@@ -6,11 +6,16 @@ from pkgcore.config.hint import configurable
 
 
 # A bunch of functions used from various tests below.
+@configurable(
+    typename="repo", types={"cache": "str"}, positional=["cache"], required=["cache"]
+)
 def repo(cache):
     return cache
 
 
-@configurable(types={"content": "ref:drawer", "contents": "refs:drawer"})
+@configurable(
+    typename="drawer", types={"content": "ref:drawer", "contents": "refs:drawer"}
+)
 def drawer(content=None, contents=None):
     return content, contents
 
@@ -194,6 +199,7 @@ def test_inherit():
 
 
 def test_no_object_returned():
+    @configurable(typename="noop")
     def noop():
         """Do not do anything."""
 
@@ -236,6 +242,7 @@ def test_not_callable():
 
 
 def test_raises_instantiationerror():
+    @configurable(typename="myrepo")
     def myrepo():
         raise Exception("I raised")
 
@@ -258,6 +265,7 @@ def test_raises_instantiationerror():
 
 
 def test_raises():
+    @configurable(typename="myrepo")
     def myrepo():
         raise ValueError("I raised")
 
@@ -289,7 +297,12 @@ def test_raises():
 
 
 def test_pargs():
-    @configurable(types={"p": "str", "notp": "str"}, positional=["p"], required=["p"])
+    @configurable(
+        typename="myrepo",
+        types={"notp": "str", "p": "str"},
+        positional=["p"],
+        required=["p"],
+    )
     def myrepo(*args, **kwargs):
         return args, kwargs
 
@@ -373,7 +386,7 @@ def test_instantiate_default_ref():
 
 
 def test_allow_unknowns():
-    @configurable(allow_unknowns=True)
+    @configurable(typename="myrepo", allow_unknowns=True)
     def myrepo(**kwargs):
         return kwargs
 
@@ -389,7 +402,12 @@ def test_reinstantiate_after_raise():
     # reprocess already processed section_ref args.
     spork = object()
 
-    @configurable(types={"thing": "ref:spork"})
+    @configurable(
+        typename="myrepo",
+        types={"thing": "ref:spork"},
+        positional=["thing"],
+        required=["thing"],
+    )
     def myrepo(thing):
         assert thing is spork
         raise errors.ComplexInstantiationError("I suck")
@@ -567,11 +585,17 @@ def test_recursive_inherit():
 
 
 def test_ref_is_cached():
+    @configurable(typename="myspork")
     def myspork():
         # a fresh instance each call, so identity below means it was cached
         return object()
 
-    @configurable(types={"target": "ref:myspork"}, typename="myspork")
+    @configurable(
+        typename="myspork",
+        types={"target": "ref:myspork"},
+        positional=["target"],
+        required=["target"],
+    )
     def passthrough(target):
         return target
 
@@ -590,11 +614,11 @@ def test_ref_is_cached():
 
 
 def test_typecheck():
-    @configurable(types={"myrepo": "ref:repo"}, typename="repo")
+    @configurable(typename="repo", types={"myrepo": "ref:repo"})
     def reporef(myrepo=None):
         return myrepo
 
-    @configurable(types={"myrepo": "refs:repo"}, typename="repo")
+    @configurable(typename="repo", types={"myrepo": "refs:repo"})
     def reporefs(myrepo=None):
         return myrepo
 
@@ -832,13 +856,13 @@ def test_autoload_wrong_type():
 
 def test_lazy_refs():
     @configurable(
-        types={"myrepo": "lazy_ref:repo", "thing": "lazy_ref"}, typename="repo"
+        typename="repo", types={"myrepo": "lazy_ref:repo", "thing": "lazy_ref"}
     )
     def reporef(myrepo=None, thing=None):
         return myrepo, thing
 
     @configurable(
-        types={"myrepo": "lazy_refs:repo", "thing": "lazy_refs"}, typename="repo"
+        typename="repo", types={"myrepo": "lazy_refs:repo", "thing": "lazy_refs"}
     )
     def reporefs(myrepo=None, thing=None):
         return myrepo, thing

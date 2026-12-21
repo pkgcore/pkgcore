@@ -505,7 +505,12 @@ ConfigSectionFromStringDict = partial(DictConfigSection, convert_string)
 AutoConfigSection = partial(DictConfigSection, convert_hybrid)
 
 
-@configurable(types={"path": "str", "parser": "callable"}, typename="configsection")
+@configurable(
+    typename="configsection",
+    types={"parser": "callable", "path": "str"},
+    positional=["path", "parser"],
+    required=["path", "parser"],
+)
 def parse_config_file(path: str, parser):
     try:
         with open(path, "r") as f:

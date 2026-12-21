@@ -11,7 +11,7 @@ from snakeoil import data_source
 from snakeoil.fileutils import readfile
 from snakeoil.mappings import IndeterminantDict
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..ebuild import ebd, ebuild_built
 from ..ebuild.cpv import VersionedCPV
 from ..ebuild.errors import InvalidCPV
@@ -22,6 +22,17 @@ from . import repo_ops
 from .contents import ContentsFile
 
 
+@configurable(
+    typename="repo",
+    types={
+        "cache_location": "str",
+        "disable_cache": "bool",
+        "location": "str",
+        "repo_id": "str",
+    },
+    positional=["location"],
+    required=["location"],
+)
 class tree(prototype.tree):
     """Repository for packages installed on the filesystem."""
 
@@ -30,16 +41,6 @@ class tree(prototype.tree):
     configurables = ("domain", "settings")
     package_factory = staticmethod(ebuild_built.generate_new_factory)
     operations_kls = repo_ops.operations
-
-    pkgcore_config_type = ConfigHint(
-        types={
-            "location": "str",
-            "cache_location": "str",
-            "repo_id": "str",
-            "disable_cache": "bool",
-        },
-        typename="repo",
-    )
 
     def __init__(
         self, location, cache_location=None, repo_id="vdb", disable_cache=False
@@ -224,6 +225,20 @@ class _WrappedInstalledPkg(pkg_base.wrapper):
         )
 
 
+@configurable(
+    typename="repo",
+    types={
+        "cache_location": "str",
+        "disable_cache": "bool",
+        "domain": "str",
+        "domain_settings": "str",
+        "location": "str",
+        "repo_id": "str",
+        "vdb": "str",
+    },
+    positional=["vdb", "domain", "domain_settings"],
+    required=["vdb", "domain", "domain_settings"],
+)
 class ConfiguredTree(wrapper.tree, tree):
     """Configured repository for packages installed on the filesystem."""
 

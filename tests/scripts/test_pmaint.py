@@ -10,7 +10,7 @@ from snakeoil.formatters import PlainTextFormatter
 from snakeoil.mappings import AttrAccessible
 
 from pkgcore.config import basics
-from pkgcore.config.hint import ConfigHint
+from pkgcore.config.hint import configurable
 from pkgcore.ebuild import overlays
 from pkgcore.exceptions import PkgcoreUserException
 from pkgcore.operations.repo import install, operations, replace, uninstall
@@ -57,19 +57,20 @@ class FakeRepo(util.SimpleTree):
 
 
 def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
+    @configurable(typename="repo")
     def repo():
         return FakeRepo(repo_data, livefs=livefs, frozen=frozen, repo_id=repo_id)
 
-    repo.pkgcore_config_type = ConfigHint(typename="repo")
     return basics.HardCodedConfigSection({"class": repo})
 
 
+@configurable(
+    typename="domain",
+    types={"binpkg": "refs:repo", "repos": "refs:repo", "vdb": "refs:repo"},
+    positional=["repos", "binpkg", "vdb"],
+    required=["repos", "binpkg", "vdb"],
+)
 class FakeDomain:
-    pkgcore_config_type = ConfigHint(
-        types={"repos": "refs:repo", "binpkg": "refs:repo", "vdb": "refs:repo"},
-        typename="domain",
-    )
-
     def __init__(self, repos, binpkg, vdb):
         super().__init__()
         self.repos = repos
@@ -112,9 +113,8 @@ class FakeSyncer(base.Syncer):
         return self.succeed
 
 
+@configurable(typename="repo_config", types={"succeed": "bool"})
 class SyncableRepo(syncable.tree, util.SimpleTree):
-    pkgcore_config_type = ConfigHint(typename="repo_config")
-
     def __init__(self, succeed=True):
         util.SimpleTree.__init__(self, {})
         syncer = FakeSyncer("/fake", "fake", succeed=succeed)

@@ -8,10 +8,23 @@ from os.path import join as pjoin
 
 from snakeoil.fileutils import AtomicWriteFile, readfile_ascii
 
+from ..config.hint import configurable
 from ..log import logger
 from . import base
 
 
+@configurable(
+    typename="syncer",
+    types={
+        "basedir": "str",
+        "opts": "str",
+        "path": "str",
+        "uri": "str",
+        "usersync": "bool",
+    },
+    positional=["basedir", "uri"],
+    required=["basedir", "uri"],
+)
 class http_syncer(base.Syncer):
     """Syncer that fetches files over HTTP(S)."""
 

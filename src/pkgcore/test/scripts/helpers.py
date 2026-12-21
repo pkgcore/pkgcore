@@ -4,12 +4,11 @@ from snakeoil.cli import arghparse
 from snakeoil.test import argparse_helpers
 
 from ...config import basics, central
-from ...config.hint import ConfigHint
+from ...config.hint import configurable
 
 
+@configurable(typename="domain")
 class fake_domain:
-    pkgcore_config_type = ConfigHint(typename="domain")
-
     def __init__(self):
         pass
 

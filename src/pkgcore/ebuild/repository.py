@@ -25,7 +25,7 @@ from snakeoil.sequences import iflatten_instance, unique_stable
 from snakeoil.strings import pluralism
 
 from .. import fetch
-from ..config.hint import ConfigHint, configurable
+from ..config.hint import configurable
 from ..log import logger
 from ..operations import OperationError
 from ..operations import repo as _repo_ops
@@ -290,6 +290,21 @@ class ProvidesRepo(util.SimpleTree):
         return False
 
 
+@configurable(
+    typename="repo",
+    types={
+        "allow_missing_manifests": "bool",
+        "cache": "refs:cache",
+        "default_mirrors": "list",
+        "eclass_cache": "ref:eclass_cache",
+        "location": "str",
+        "masters": "refs:repo",
+        "package_cache": "bool",
+        "repo_config": "ref:repo_config",
+    },
+    positional=["location"],
+    required=["location"],
+)
 class UnconfiguredTree(prototype.tree):
     """Raw implementation supporting standard ebuild tree.
 
@@ -304,19 +319,6 @@ class UnconfiguredTree(prototype.tree):
     extension = ".ebuild"
 
     operations_kls = repo_operations
-
-    pkgcore_config_type = ConfigHint(
-        types={
-            "location": "str",
-            "eclass_cache": "ref:eclass_cache",
-            "masters": "refs:repo",
-            "cache": "refs:cache",
-            "default_mirrors": "list",
-            "allow_missing_manifests": "bool",
-            "repo_config": "ref:repo_config",
-        },
-        typename="repo",
-    )
 
     def __init__(
         self,
@@ -741,12 +743,15 @@ class UnconfiguredTree(prototype.tree):
 @configurable(
     typename="repo",
     types={
-        "repo_config": "ref:repo_config",
-        "cache": "refs:cache",
-        "eclass_cache": "ref:eclass_cache",
-        "default_mirrors": "list",
         "allow_missing_manifests": "bool",
+        "cache": "refs:cache",
+        "config": "str",
+        "default_mirrors": "list",
+        "eclass_cache": "ref:eclass_cache",
+        "repo_config": "ref:repo_config",
     },
+    positional=["config", "repo_config"],
+    required=["repo_config"],
     requires_config="config",
 )
 def tree(

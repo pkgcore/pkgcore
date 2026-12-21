@@ -1,9 +1,14 @@
 __all__ = ("git_svn_syncer",)
 
 
+from ..config.hint import configurable
 from . import base
 
 
+@configurable(
+    typename="syncer",
+    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+)
 class git_svn_syncer(base.VcsSyncer):
     binary = "git"
 

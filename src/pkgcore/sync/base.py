@@ -18,7 +18,7 @@ import sys
 from importlib import import_module
 
 from .. import os_data
-from ..config.hint import ConfigHint, configurable
+from ..config.hint import configurable
 from ..exceptions import PkgcoreUserException
 from ..log import logger
 
@@ -55,17 +55,24 @@ class MissingBinary(SyncError):
         super().__init__(f"{msg}: {binary!r}")
 
 
+@configurable(
+    typename="syncer",
+    types={
+        "default_verbosity": "int",
+        "opts": "str",
+        "path": "str",
+        "uri": "str",
+        "usersync": "bool",
+    },
+    positional=["path", "uri"],
+    required=["path", "uri"],
+)
 class Syncer:
     forcable = False
 
     supported_uris = ()
     supported_protocols = ()
     supported_exts = ()
-
-    pkgcore_config_type = ConfigHint(
-        types={"path": "str", "uri": "str", "opts": "str", "usersync": "bool"},
-        typename="syncer",
-    )
 
     def __init__(self, path, uri, default_verbosity=0, usersync=False, opts=""):
         self.verbosity = default_verbosity
@@ -140,6 +147,10 @@ class Syncer:
         return 0
 
 
+@configurable(
+    typename="syncer",
+    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+)
 class ExternalSyncer(Syncer):
     """Base class for syncers that spawn a binary to do the the actual work."""
 
@@ -214,6 +225,10 @@ class ExternalSyncer(Syncer):
             return uri
 
 
+@configurable(
+    typename="syncer",
+    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+)
 class VcsSyncer(ExternalSyncer):
     def _sync(self, verbosity):
         try:
@@ -262,8 +277,10 @@ def _load_syncers():
 
 
 @configurable(
-    types={"basedir": "str", "uri": "str", "usersync": "bool", "opts": "str"},
     typename="syncer",
+    types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
+    positional=["basedir", "uri"],
+    required=["basedir", "uri"],
 )
 def GenericSyncer(basedir, uri, **kwargs):
     """Syncer using the plugin system to find a syncer based on uri."""

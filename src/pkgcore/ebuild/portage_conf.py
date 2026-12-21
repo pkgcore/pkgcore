@@ -48,8 +48,10 @@ def my_convert_hybrid(manager, val, arg_type):
 
 
 @configurable(
-    types={"ebuild_repo": "ref:repo", "vdb": "ref:repo", "profile": "ref:profile"},
     typename="pkgset",
+    types={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
+    positional=["ebuild_repo", "vdb", "profile"],
+    required=["ebuild_repo", "vdb", "profile"],
 )
 def SecurityUpgradesViaProfile(ebuild_repo, vdb, profile):
     """generate a GLSA vuln. pkgset limited by profile

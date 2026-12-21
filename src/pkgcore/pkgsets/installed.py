@@ -2,7 +2,7 @@ __all__ = ("Installed", "VersionedInstalled")
 
 import operator
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..restrictions import packages, values
 
 
@@ -21,15 +21,19 @@ class _Base:
                 yield self.getter(pkg)
 
 
+@configurable(
+    typename="pkgset", types={"vdb": "refs:repo"}, positional=["vdb"], required=["vdb"]
+)
 class Installed(_Base):
     """Set of packages holding slotted atoms of all installed packages."""
 
-    pkgcore_config_type = ConfigHint(types={"vdb": "refs:repo"}, typename="pkgset")
     getter = operator.attrgetter("slotted_atom")
 
 
+@configurable(
+    typename="pkgset", types={"vdb": "refs:repo"}, positional=["vdb"], required=["vdb"]
+)
 class VersionedInstalled(_Base):
     """Set of packages holding versioned atoms of all installed packages."""
 
-    pkgcore_config_type = ConfigHint(types={"vdb": "refs:repo"}, typename="pkgset")
     getter = operator.attrgetter("versioned_atom")

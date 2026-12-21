@@ -1,7 +1,7 @@
 import io
 
 from pkgcore.config import basics
-from pkgcore.config.hint import ConfigHint, configurable
+from pkgcore.config.hint import configurable
 from pkgcore.ebuild import atom, cpv
 from pkgcore.fs import fs
 from pkgcore.fs.contents import contentsSet
@@ -11,12 +11,13 @@ from pkgcore.test.misc import FakePkg
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
+@configurable(
+    typename="domain",
+    types={"repos": "refs:repo", "root": "str", "vdb": "refs:repo"},
+    positional=["repos", "vdb"],
+    required=["repos", "vdb"],
+)
 class FakeDomain:
-    pkgcore_config_type = ConfigHint(
-        types={"repos": "refs:repo", "vdb": "refs:repo", "root": "str"},
-        typename="domain",
-    )
-
     def __init__(self, repos, vdb, root="/"):
         object.__init__(self)
         self.source_repos = repos

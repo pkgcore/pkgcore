@@ -14,10 +14,28 @@ from email.utils import parsedate_to_datetime
 from itertools import islice
 from os.path import join as pjoin
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from . import base
 
 
+@configurable(
+    typename="syncer",
+    types={
+        "basedir": "str",
+        "compress": "bool",
+        "conn_timeout": "str",
+        "excludes": "list",
+        "extra_opts": "list",
+        "includes": "list",
+        "opts": "list",
+        "proxy": "str",
+        "retries": "str",
+        "uri": "str",
+        "usersync": "bool",
+    },
+    positional=["basedir", "uri"],
+    required=["basedir", "uri"],
+)
 class rsync_syncer(base.ExternalSyncer):
     default_excludes: typing.ClassVar[list] = ["/distfiles", "/local", "/packages"]
     default_includes: typing.ClassVar[list] = []
@@ -53,23 +71,6 @@ class rsync_syncer(base.ExternalSyncer):
         proto[0] = proto[0].split("+", 1)[1]
         cls.require_binary(proto[0])
         return proto[0], f"rsync:{proto[1]}"
-
-    pkgcore_config_type = ConfigHint(
-        types={
-            "basedir": "str",
-            "uri": "str",
-            "conn_timeout": "str",
-            "usersync": "bool",
-            "compress": "bool",
-            "excludes": "list",
-            "includes": "list",
-            "retries": "str",
-            "opts": "list",
-            "extra_opts": "list",
-            "proxy": "str",
-        },
-        typename="syncer",
-    )
 
     def __init__(
         self,
@@ -165,6 +166,22 @@ class rsync_syncer(base.ExternalSyncer):
         raise base.SyncError("all attempts failed")
 
 
+@configurable(
+    typename="syncer",
+    types={
+        "basedir": "str",
+        "compress": "bool",
+        "conn_timeout": "str",
+        "excludes": "list",
+        "extra_opts": "list",
+        "includes": "list",
+        "opts": "list",
+        "proxy": "str",
+        "retries": "str",
+        "uri": "str",
+        "usersync": "bool",
+    },
+)
 class rsync_timestamp_syncer(rsync_syncer):
     forcable = True
     forward_sync_delay = 25 * 60  # 25 minutes

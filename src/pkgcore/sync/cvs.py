@@ -1,9 +1,23 @@
 __all__ = ("cvs_syncer",)
 
 
+from ..config.hint import configurable
 from . import base
 
 
+@configurable(
+    typename="syncer",
+    types={
+        "basedir": "str",
+        "opts": "str",
+        "path": "str",
+        "raw_uri": "str",
+        "uri": "str",
+        "usersync": "bool",
+    },
+    positional=["basedir", "raw_uri"],
+    required=["basedir", "raw_uri"],
+)
 class cvs_syncer(base.VcsSyncer):
     binary = "cvs"
 

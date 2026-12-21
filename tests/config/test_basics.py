@@ -140,8 +140,9 @@ class TestConfigTypeFromClass:
         self._test_basics(NewStyleStrClass, "NewStyleStrClass", two_override="str")
 
     def test_config_hint(self):
+        @configurable(types={"two": "bool"}, doc="interesting")
         class Class(NewStyleClass):
-            pkgcore_config_type = ConfigHint(types={"two": "bool"}, doc="interesting")
+            pass
 
         self._test_basics(Class, "Class", two_override="bool")
         assert "interesting" == basics.ConfigType(Class).doc
@@ -293,6 +294,7 @@ class TestConvertString:
             basics.convert_string(None, source["bool"], "frob")
 
     def test_section_ref(self):
+        @configurable(typename="spoon")
         def spoon():
             """Noop."""
 
@@ -313,6 +315,7 @@ class TestConvertString:
             basics.convert_string(TestCentral(), "missing", "ref:spoon").instantiate()
 
     def test_section_refs(self):
+        @configurable(typename="spoon")
         def spoon():
             """Noop."""
 

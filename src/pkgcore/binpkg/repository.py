@@ -14,7 +14,7 @@ from snakeoil.data_source import data_source, local_source
 from snakeoil.klass import alias_attr, jit_attr, jit_attr_named
 from snakeoil.mappings import DictMixin, StackedDict
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..ebuild import ebd, ebuild_built
 from ..ebuild.cpv import VersionedCPV
 from ..fs.contents import contentsSet, offset_rewriter
@@ -192,6 +192,12 @@ class StackedCache(StackedDict):
         self._dicts[0].pop(key)
 
 
+@configurable(
+    typename="repo",
+    types={"cache_version": "str", "location": "str", "repo_id": "str"},
+    positional=["location"],
+    required=["location"],
+)
 class tree(prototype.tree):
     # yes, the period is required. no, do not try and remove it
     # (harring says it stays)
@@ -201,10 +207,6 @@ class tree(prototype.tree):
     configurables = ("settings",)
     operations_kls = repo_ops.operations
     cache_name = "Packages"
-
-    pkgcore_config_type = ConfigHint(
-        types={"location": "str", "repo_id": "str"}, typename="repo"
-    )
 
     def __init__(self, location, repo_id=None, cache_version="0"):
         """

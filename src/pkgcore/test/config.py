@@ -13,7 +13,7 @@ def assert_config_type(obj: typing.Callable, **expected: typing.Any) -> None:
     actual = ConfigType(obj)
 
     # transfer doc across, since duplicating the doc in the tests is annoying.
-    @configurable(authorative=True, doc=actual.doc, **expected)
+    @configurable(doc=actual.doc, authorative=True, **expected)
     def target():
         pass
 

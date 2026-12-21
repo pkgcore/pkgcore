@@ -11,17 +11,21 @@ from snakeoil.fileutils import AtomicWriteFile, readlines_ascii
 
 from .. import os_data
 from ..config import errors
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..ebuild import const
 from ..ebuild.atom import atom
 from ..log import logger
 from ..package.errors import InvalidDependency
 
 
+@configurable(
+    typename="pkgset",
+    types={"gid": "int", "location": "str", "mode": "int"},
+    positional=["location"],
+    required=["location"],
+    requires_config="config",
+)
 class FileList:
-    pkgcore_config_type = ConfigHint(
-        types={"location": "str"}, typename="pkgset", requires_config="config"
-    )
     error_on_subsets = True
 
     def __init__(self, location, config=None, gid=os_data.portage_gid, mode=0o644):
@@ -105,10 +109,14 @@ class FileList:
             raise
 
 
+@configurable(
+    typename="pkgset",
+    types={"gid": "int", "location": "str", "mode": "int"},
+    requires_config="config",
+)
 class WorldFile(FileList):
     """Set of packages contained in the world file."""
 
-    pkgcore_config_type = ConfigHint(typename="pkgset", requires_config="config")
     error_on_subsets = False
 
     def __init__(

@@ -10,7 +10,7 @@ from itertools import chain
 
 from snakeoil.iterables import iter_sort
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..operations import repo as repo_interface
 from . import errors, prototype
 
@@ -58,6 +58,7 @@ class operations(repo_interface.operations_proxy):
         return ret
 
 
+@configurable(typename="repo", types={"repos": "refs:repo"})
 class tree(prototype.tree):
     """Repository combining multiple repos together.
 
@@ -74,8 +75,6 @@ class tree(prototype.tree):
 
     frozen_settable = False
     operations_kls = operations
-
-    pkgcore_config_type = ConfigHint(types={"repos": "refs:repo"}, typename="repo")
 
     def __init__(self, *trees, repos=()):
         super().__init__()

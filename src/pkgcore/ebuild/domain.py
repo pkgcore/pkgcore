@@ -32,7 +32,7 @@ from ..config import basics
 from ..config import errors as config_errors
 from ..config.domain import Failure
 from ..config.domain import domain as config_domain
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..fs.livefs import iter_scan, sorted_scan
 from ..log import logger
 from ..repository import errors as repo_errors
@@ -239,38 +239,32 @@ def load_property(
 # should be redesigned to be a seperation of configuration
 # instantiation manglers, and then the ebuild specific chunk (which is
 # selected by config)
+# XXX ouch, verify this crap and add defaults and stuff
+# TODO this is missing defaults
+@configurable(
+    typename="domain",
+    types={
+        "CBUILD": "str",
+        "CCACHE_DIR": "str",
+        "CFLAGS": "str",
+        "CHOST": "str",
+        "CTARGET": "str",
+        "DISTCC_DIR": "str",
+        "DISTCC_PATH": "str",
+        "PATH": "str",
+        "PORTAGE_TMPDIR": "str",
+        "config_dir": "str",
+        "prefix": "str",
+        "profile": "ref:profile",
+        "repos": "lazy_refs:repo",
+        "root": "str",
+        "vdb": "lazy_refs:repo",
+    },
+    positional=["profile", "repos", "vdb"],
+    required=["repos", "profile", "vdb"],
+    allow_unknowns=True,
+)
 class domain(config_domain):
-    # XXX ouch, verify this crap and add defaults and stuff
-    _types = dict.fromkeys(
-        (
-            "root",
-            "config_dir",
-            "CHOST",
-            "CBUILD",
-            "CTARGET",
-            "CFLAGS",
-            "PATH",
-            "PORTAGE_TMPDIR",
-            "DISTCC_PATH",
-            "DISTCC_DIR",
-            "CCACHE_DIR",
-        ),
-        "str",
-    )
-    _types["profile"] = "ref:profile"
-    _types["repos"] = "lazy_refs:repo"
-    _types["vdb"] = "lazy_refs:repo"
-
-    # TODO this is missing defaults
-    pkgcore_config_type = ConfigHint(
-        types=_types,
-        typename="domain",
-        required=["repos", "profile", "vdb"],
-        allow_unknowns=True,
-    )
-
-    del _types
-
     def __init__(
         self,
         profile,

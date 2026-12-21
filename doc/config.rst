@@ -113,14 +113,13 @@ default rather than duplicative type definitions.
 
 .. code-block:: python
 
-    from pkgcore.config.hint import ConfigHint
+    from pkgcore.config.hint import configurable
 
+    @configurable(
+        typename="cache",
+        types={"cache": "ref:cache"},
+    )
     class CacheThing:
-        pkgcore_config_type = ConfigHint(
-            types={"cache": "ref:cache"},
-            typename="cache",
-        )
-
         def __init__(self, location, cache, paths=()):
             ...
 
@@ -130,7 +129,7 @@ default will be evaluated as a list of strings if supplied.
 
 This object, via its ``typename``, would be accessible via ``config.objects.cache``.
 
-It's possible to use functions directly as a configurable via decorators:
+Functions are exposed as configurable with the decorator
 :func:`~pkgcore.config.hint.configurable`.
 
 .. autoclass:: pkgcore.config.hint.ConfigHint

@@ -3,17 +3,18 @@
 Note: HACK. Quick proof of concept, could do with cleaning up.
 """
 
-from ..config.hint import ConfigHint
+from ..config.hint import configurable
 from ..repository.util import RepositoryGroup
 from .installed import VersionedInstalled
 
 
+@configurable(
+    typename="pkgset",
+    types={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},
+    positional=["vdb", "repos", "eclasses"],
+    required=["vdb", "repos", "eclasses"],
+)
 class EclassConsumerSet(VersionedInstalled):
-    pkgcore_config_type = ConfigHint(
-        typename="pkgset",
-        types={"vdb": "refs:repo", "repos": "refs:repo", "eclasses": "list"},
-    )
-
     def __init__(self, vdb, repos, eclasses):
         VersionedInstalled.__init__(self, vdb)
         self.repos = RepositoryGroup(repos)

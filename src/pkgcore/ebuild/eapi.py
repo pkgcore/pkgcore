@@ -583,6 +583,8 @@ common_metadata_keys = (
     "INHERIT",
     "INHERITED",
     "EAPI",
+    "IUSE_RUNTIME",
+    "MASKED_USE",
 )
 
 common_eclass_keys = ("S", "RESTRICT", "PROPERTIES", "ECONF_SOURCE")

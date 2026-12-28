@@ -139,6 +139,29 @@ def test_regen_removes_interrupted_writes(repo):
     assert os.listdir(os.path.dirname(leftover)) == ["pkg-1"]
 
 
+def test_regen_experimental_use_keys(repo):
+    for name, flag in (("foo", "a"), ("bar", "b")):
+        with open(os.path.join(repo.location, "eclass", f"{name}.eclass"), "w") as f:
+            f.write(f'IUSE_RUNTIME="{flag}"\nMASKED_USE="!{flag}? ( x )"\n')
+    repo.create_ebuild(
+        "cat/pkg-1",
+        eapi="9",
+        data='IUSE_RUNTIME="c"\nMASKED_USE="!c? (\n\tx )"\ninherit foo bar\n',
+    )
+    repo.create_ebuild("cat/pkg-2", eapi="9")
+    cache = flat_hash.md5_cache(repo.location)
+    tree = repository.UnconfiguredTree(
+        repo.location,
+        repo_config=repo_objs.RepoConfig(location=repo.location),
+        cache=(cache,),
+    )
+    assert tree.operations.regen_cache() == 0
+    entry = cache["cat/pkg-1"]
+    assert entry["IUSE_RUNTIME"] == "c a b"
+    assert entry["MASKED_USE"] == "!c? ( x ) !a? ( x ) !b? ( x )"
+    assert not {"IUSE_RUNTIME", "MASKED_USE"} & cache["cat/pkg-2"].keys()
+
+
 def test_failed_write_removes_temp_file(tmp_path):
     class Unwritable:
         def __str__(self):

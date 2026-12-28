@@ -6,6 +6,12 @@ Release Notes
 pkgcore 0.12.52 (unreleased)
 ----------------------------
 
+Features
+~~~~~~~~
+
+- metadata cache: store the experimental ``MASKED_USE`` and ``IUSE_RUNTIME``
+  for all EAPIs, matching Portage (Arthur Zamarin, https://bugs.gentoo.org/424283)
+
 -----------------------------
 pkgcore 0.12.51 (2026-11-28)
 -----------------------------

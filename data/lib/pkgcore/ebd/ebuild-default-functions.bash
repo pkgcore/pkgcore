@@ -182,7 +182,7 @@ inherit() {
 
 	# note that this ensures any later unsets/mangling, the ebuilds original
 	# setting is protected.
-	local IUSE REQUIRED_USE DEPEND RDEPEND PDEPEND BDEPEND IDEPEND
+	local IUSE IUSE_RUNTIME MASKED_USE REQUIRED_USE DEPEND RDEPEND PDEPEND BDEPEND IDEPEND
 	if ${PKGCORE_ACCUMULATE_PROPERTIES_RESTRICT}; then
 		local PROPERTIES RESTRICT
 	fi
@@ -199,7 +199,7 @@ inherit() {
 			fi
 		fi
 
-		unset -v IUSE REQUIRED_USE DEPEND RDEPEND PDEPEND BDEPEND IDEPEND
+		unset -v IUSE IUSE_RUNTIME MASKED_USE REQUIRED_USE DEPEND RDEPEND PDEPEND BDEPEND IDEPEND
 		if ${PKGCORE_ACCUMULATE_PROPERTIES_RESTRICT}; then
 			unset -v PROPERTIES RESTRICT
 		fi
@@ -209,6 +209,8 @@ inherit() {
 		# If each var has a value, append it to the global variable E_* to
 		# be applied after everything is finished. New incremental behavior.
 		[[ -n ${IUSE}         ]] && E_IUSE+=${E_IUSE:+ }${IUSE}
+		[[ -n ${IUSE_RUNTIME} ]] && E_IUSE_RUNTIME+=${E_IUSE_RUNTIME:+ }${IUSE_RUNTIME}
+		[[ -n ${MASKED_USE}   ]] && E_MASKED_USE+=${E_MASKED_USE:+ }${MASKED_USE}
 		[[ -n ${REQUIRED_USE} ]] && E_REQUIRED_USE+=${E_REQUIRED_USE:+ }${REQUIRED_USE}
 		[[ -n ${DEPEND}       ]] && E_DEPEND+=${E_DEPEND:+ }${DEPEND}
 		[[ -n ${RDEPEND}      ]] && E_RDEPEND+=${E_RDEPEND:+ }${RDEPEND}

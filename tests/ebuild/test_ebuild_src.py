@@ -366,6 +366,26 @@ class TestBase:
             with pytest.raises(errors.MetadataException):
                 getattr(self.get_pkg({data_name: "|| ( ", "EAPI": eapi}), attr)
 
+    @pytest.mark.parametrize(
+        "attr",
+        (
+            "bdepend",
+            "depend",
+            "idepend",
+            "license",
+            "pdepend",
+            "properties",
+            "rdepend",
+            "required_use",
+            "restrict",
+        ),
+    )
+    def test_invalid_depset_repeated_access(self, attr):
+        pkg = self.get_pkg({attr.upper(): "|| ( ", "EAPI": "8"})
+        for _ in range(2):
+            with pytest.raises(errors.MetadataException):
+                getattr(pkg, attr)
+
     def test_fetchables(self):
         l = []
 

@@ -55,11 +55,18 @@ class base(metadata.package):
 
     __slots__ = ("_pkg_metadata_shared",)
 
+    def _parse_depset(self, key, kls, **kwargs):
+        """Parse a metadata key, deleting the raw value only when valid."""
+        depset = conditionals.DepSet.parse(
+            self.data.get(key, ""), kls, attr=key, **kwargs
+        )
+        self.data.pop(key, None)
+        return depset
+
     def _generate_depset(self, kls, key):
-        return conditionals.DepSet.parse(
-            self.data.pop(key, ""),
+        return self._parse_depset(
+            key,
             kls,
-            attr=key,
             element_func=self.eapi.atom_kls,
             transitive_use_atoms=self.eapi.options.transitive_use_atoms,
         )
@@ -90,11 +97,10 @@ class base(metadata.package):
 
     @DynamicGetattrSetter.register
     def license(self):
-        return conditionals.DepSet.parse(
-            self.data.pop("LICENSE", ""),
+        return self._parse_depset(
+            "LICENSE",
             str,
             operators={"||": boolean.OrRestriction, "": boolean.AndRestriction},
-            attr="LICENSE",
             element_func=intern,
         )
 
@@ -280,9 +286,7 @@ class base(metadata.package):
 
     @DynamicGetattrSetter.register
     def restrict(self):
-        return conditionals.DepSet.parse(
-            self.data.pop("RESTRICT", ""), str, operators={}, attr="RESTRICT"
-        )
+        return self._parse_depset("RESTRICT", str, operators={})
 
     @DynamicGetattrSetter.register
     def eapi(self):
@@ -330,9 +334,7 @@ class base(metadata.package):
 
     @DynamicGetattrSetter.register
     def properties(self):
-        return conditionals.DepSet.parse(
-            self.data.pop("PROPERTIES", ""), str, operators={}, attr="PROPERTIES"
-        )
+        return self._parse_depset("PROPERTIES", str, operators={})
 
     @DynamicGetattrSetter.register
     def defined_phases(self):
@@ -362,11 +364,11 @@ class base(metadata.package):
 
     @DynamicGetattrSetter.register
     def required_use(self):
-        # pop even if EAPI unsupported- free the memory.
-        data = self.data.pop("REQUIRED_USE", "")
         options = self.eapi.options
 
-        if not options.has_required_use or not data:
+        if not options.has_required_use:
+            # free the memory
+            self.data.pop("REQUIRED_USE", None)
             return conditionals.DepSet()
 
         operators = {
@@ -387,12 +389,11 @@ class base(metadata.package):
                 _invalid_op, f"EAPI '{self.eapi}' doesn't support '??' operator"
             )
 
-        return conditionals.DepSet.parse(
-            data,
+        return self._parse_depset(
+            "REQUIRED_USE",
             values.ContainmentMatch,
             operators=operators,
             element_func=self._mk_required_use_node,
-            attr="REQUIRED_USE",
         )
 
     source_repository = klass.alias_attr("repo.repo_id")

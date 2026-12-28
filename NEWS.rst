@@ -12,6 +12,12 @@ Features
 - metadata cache: store the experimental ``MASKED_USE`` and ``IUSE_RUNTIME``
   for all EAPIs, matching Portage (Arthur Zamarin, https://bugs.gentoo.org/424283)
 
+Fixes
+~~~~~
+
+- ``pkgcore.ebuild.ebuild_src``: accessing an invalid dependency or attribute
+  again raises the error again (Arthur Zamarin)
+
 -----------------------------
 pkgcore 0.12.51 (2026-11-28)
 -----------------------------

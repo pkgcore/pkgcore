@@ -10,7 +10,7 @@ from snakeoil.formatters import PlainTextFormatter
 from snakeoil.mappings import AttrAccessible
 
 from pkgcore.config import basics
-from pkgcore.config.hint import configurable
+from pkgcore.config.configurables import register
 from pkgcore.ebuild import overlays
 from pkgcore.exceptions import PkgcoreUserException
 from pkgcore.operations.repo import install, operations, replace, uninstall
@@ -57,14 +57,14 @@ class FakeRepo(util.SimpleTree):
 
 
 def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
-    @configurable(typename="repo")
+    @register(typename="repo")
     def repo():
         return FakeRepo(repo_data, livefs=livefs, frozen=frozen, repo_id=repo_id)
 
     return basics.HardCodedConfigSection({"class": repo})
 
 
-@configurable(
+@register(
     typename="domain",
     types={"binpkg": "refs:repo", "repos": "refs:repo", "vdb": "refs:repo"},
     positional=["repos", "binpkg", "vdb"],
@@ -113,7 +113,7 @@ class FakeSyncer(base.Syncer):
         return self.succeed
 
 
-@configurable(typename="repo_config", types={"succeed": "bool"})
+@register(typename="repo_config", types={"succeed": "bool"})
 class SyncableRepo(syncable.tree, util.SimpleTree):
     def __init__(self, succeed=True):
         util.SimpleTree.__init__(self, {})

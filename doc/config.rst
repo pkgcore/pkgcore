@@ -100,45 +100,36 @@ Configurables
 ~~~~~~~~~~~~~
 
 Any callable can be a section's ``class``.
-:class:`~pkgcore.config.basics.ConfigType` describes what it accepts, built
-from its :class:`~pkgcore.config.hint.ConfigHint` plus introspection of its
-signature. Introspection makes arguments without a default required strings,
-and types the others from a ``bool``, ``tuple``, ``str`` or ``int`` default.
-Anything else needs a hint, which also gives the typename the objects are
-available under.
+:class:`~pkgcore.config.configurables.Definition`
+via registering with :class:`~pkgcore.config.configurables.register`.
 
-Note: the mechanism for configurable definition was built for py2k, and isn't
-currently annotation aware, but will move to relying on annotations by
-default rather than duplicative type definitions.
 
 .. code-block:: python
 
-    from pkgcore.config.hint import configurable
+    from pkgcore.config.configurables import register
 
-    @configurable(
-        typename="cache",
-        types={"cache": "ref:cache"},
+    @register(
+        "cache",
+        types={
+            "cache": "ref:cache",
+            "location": "str",
+            "paths": "list"
+        },
     )
     class CacheThing:
         def __init__(self, location, cache, paths=()):
             ...
 
-Here ``location`` (not hinted, thus defaulted to ``str``) and ``cache`` are required.
-``cache`` is the instantiated cache section, ``paths`` has no hint, but via the
-default will be evaluated as a list of strings if supplied.
 
 This object, via its ``typename``, would be accessible via ``config.objects.cache``.
 
 Functions are exposed as configurable with the decorator
-:func:`~pkgcore.config.hint.configurable`.
+:func:`~pkgcore.config.configurables.register`.
 
-.. autoclass:: pkgcore.config.hint.ConfigHint
+.. autoclass:: pkgcore.config.configurables.Definition
     :no-index:
 
-.. autofunction:: pkgcore.config.hint.configurable
-    :no-index:
-
-.. autoclass:: pkgcore.config.basics.ConfigType
+.. autofunction:: pkgcore.config.configurables.register
     :no-index:
 
 Collapsing and instantiation

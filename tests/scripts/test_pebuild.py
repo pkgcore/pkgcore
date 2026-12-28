@@ -4,13 +4,13 @@ import pytest
 from snakeoil.test.argparse_helpers import FakeStreamFormatter
 
 from pkgcore.config import basics
-from pkgcore.config.hint import configurable
+from pkgcore.config.configurables import register
 from pkgcore.scripts import pebuild
 from pkgcore.test.misc import FakePkg, FakeRepo
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
-@configurable(
+@register(
     typename="domain",
     types={"repo": "ref:repo"},
     positional=["repo"],
@@ -22,7 +22,7 @@ class FakeDomain:
         self.ebuild_repos_unfiltered = repo
 
 
-@configurable(typename="repo")
+@register(typename="repo")
 def fake_repo():
     pkgs = [
         FakePkg("app-arch/bzip2-1.0.1-r1", slot="0"),

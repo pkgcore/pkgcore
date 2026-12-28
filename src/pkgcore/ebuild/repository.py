@@ -25,7 +25,7 @@ from snakeoil.sequences import iflatten_instance, unique_stable
 from snakeoil.strings import pluralism
 
 from .. import fetch
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..log import logger
 from ..operations import OperationError
 from ..operations import repo as _repo_ops
@@ -290,7 +290,7 @@ class ProvidesRepo(util.SimpleTree):
         return False
 
 
-@configurable(
+@register(
     typename="repo",
     types={
         "allow_missing_manifests": "bool",
@@ -740,7 +740,7 @@ class UnconfiguredTree(prototype.tree):
         self.__dict__["_shared_pkg_cache"] = WeakValueDictionary()
 
 
-@configurable(
+@register(
     typename="repo",
     types={
         "allow_missing_manifests": "bool",

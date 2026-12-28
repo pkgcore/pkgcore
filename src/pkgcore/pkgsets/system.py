@@ -4,10 +4,10 @@ system pkgset based off of profile system collapsing
 
 __all__ = ("SystemSet",)
 
-from ..config.hint import configurable
+from ..config.configurables import register
 
 
-@configurable(
+@register(
     typename="pkgset",
     types={"profile": "ref:profile"},
     positional=["profile"],

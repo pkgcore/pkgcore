@@ -3,10 +3,10 @@
 import pytest
 
 from pkgcore.config import basics, load_config
-from pkgcore.config.hint import configurable
+from pkgcore.config.configurables import register
 
 
-@configurable(typename="foo")
+@register(typename="foo")
 def passthrough(*args, **kwargs):
     return args, kwargs
 

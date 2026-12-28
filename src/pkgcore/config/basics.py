@@ -7,7 +7,6 @@ All callables can throw arbitrary Exceptions which will be chained as an Instant
 
 __all__ = (
     "ConfigSection",
-    "ConfigType",
     "DictConfigSection",
     "LazyNamedSectionRef",
     "LazySectionRef",
@@ -29,170 +28,7 @@ from importlib import import_module
 from snakeoil.compatibility import IGNORED_EXCEPTIONS
 
 from . import errors
-from .hint import configurable
-
-type_names = ("list", "str", "bool", "int")
-
-
-# Copied from inspect.py which copied it from compile.h.
-# Also documented in http://docs.python.org/ref/types.html.
-CO_VARARGS, CO_VARKEYWORDS = 4, 8
-
-
-class ConfigType:
-    """
-    What a callable accepts as configuration.
-
-    This introspects the callables signature to get the basic
-    definitions, then integrates any ``pkgcore_config_type`` attribute
-    (type :class:`~pkgcore.config.hint.ConfigHint`) that overrides this.
-
-    Note that an ``authorative`` attribute hint disables all introspection,
-    and is the authorative definition of what the configurable accepts.
-
-    :ivar name: string specifying the protocol the instantiated object
-        conforms to.
-    :ivar callable: callable used to instantiate this type.
-    :ivar types: dict mapping key names to type strings.
-    :ivar positional: container holding positional arguments.
-    :ivar required: container holding required arguments.
-    :ivar allow_unknowns: controls whether unknown settings should error.
-    :ivar requires_config: name of the argument receiving the config manager,
-        or False.
-    :ivar raw_class: if set, instantiation returns the callable uncalled.
-    """
-
-    callable: typing.Callable
-    types: dict[str, str]
-    positional: tuple[str]
-    required: tuple[str]
-    allow_unknowns: bool
-
-    def __init__(self, func_obj: typing.Callable) -> None:
-        """Create from a callable (function, member function, class).
-
-        It uses the defaults to determine type:
-         - True or False mean it's a boolean
-         - a tuple means it's a list (of strings)
-         - a str means it's a string
-
-        Arguments with a default of a different type are ignored.
-
-        If an argument has no default, it is assumed to be a string-
-        exception to this is if the callable has a pkgcore_config_type
-        attr that is a :obj:`ConfigHint` instance, in which case those
-        override.
-        """
-        original_func_obj = func_obj
-        self.name = func_obj.__name__
-        self.callable = func_obj
-        self.doc = getattr(func_obj, "__doc__", None)
-        if not hasattr(func_obj, "__code__"):
-            # No function or method, should be a class so grab __init__.
-            func_obj = func_obj.__init__
-        # We do not use the inspect module because that is a heavy
-        # thing to import and we can pretty easily get the data we
-        # need without it. Most of the code in its getargs function
-        # deals with tuples inside argument definitions, which we do
-        # not support anyway.
-        #
-        # TODO: use the inspect module, speed is less of an issue in 2023.
-        self.types = {}
-
-        varargs, args, defaults, varkw = (), (), (), ()
-        hint_overrides = getattr(self.callable, "pkgcore_config_type", None)
-        # if it's not authorative, do introspection; the getattr is to protect
-        # against the case where there is no Hint
-        if not getattr(hint_overrides, "authorative", None):
-            try:
-                code = func_obj.__code__
-            except AttributeError as e:
-                if func_obj != object.__init__:
-                    raise TypeError(
-                        f"func {original_func_obj!r} isn't usable; likely a "
-                        "builtin object which can't be introspected without hints"
-                    ) from e
-            else:
-                if code.co_argcount and code.co_varnames[0] == "self":
-                    args = code.co_varnames[1 : code.co_argcount]
-                else:
-                    args = code.co_varnames[: code.co_argcount]
-                varargs = bool(code.co_flags & CO_VARARGS)
-                varkw = bool(code.co_flags & CO_VARKEYWORDS)
-                defaults = func_obj.__defaults__
-                if defaults is None:
-                    defaults = ()
-                # iterate through defaults backwards, so they match up to argnames
-                for i, default in enumerate(reversed(defaults)):
-                    argname = args[-1 - i]
-                    for typeobj, typename in [
-                        (bool, "bool"),
-                        (tuple, "list"),
-                        (str, "str"),
-                        (int, "int"),
-                    ]:
-                        if isinstance(default, typeobj):
-                            self.types[argname] = typename
-                            break
-        # just [:-len(defaults)] doesn't work if there are no defaults
-        self.positional = args[: len(args) - len(defaults)]
-        # no defaults to determine the type from -> default to str.
-        for arg in self.positional:
-            self.types[arg] = "str"
-        self.required = tuple(self.positional)
-        self.allow_unknowns = False
-        self.requires_config = False
-        self.raw_class = False
-
-        # Process ConfigHint (if any)
-        if hint_overrides is not None:
-            self.types.update(hint_overrides.types)
-            if hint_overrides.required:
-                self.required = tuple(hint_overrides.required)
-            if hint_overrides.positional:
-                self.positional = tuple(hint_overrides.positional)
-            if hint_overrides.typename:
-                self.name = hint_overrides.typename
-            if hint_overrides.doc:
-                self.doc = hint_overrides.doc
-            self.allow_unknowns = hint_overrides.allow_unknowns
-            self.requires_config = hint_overrides.requires_config
-            self.raw_class = hint_overrides.raw_class
-            if self.requires_config and self.requires_config in self.required:
-                self.required = tuple(
-                    x for x in self.required if x != self.requires_config
-                )
-        elif varargs or varkw:
-            raise TypeError(
-                f"func {self.callable} accepts *args or **kwargs, "
-                "and no ConfigHint is provided"
-            )
-
-        for var in ("class", "inherit", "default"):
-            if var in self.types:
-                raise errors.TypeDefinitionError(
-                    f"{self.callable}: you cannot change the type of {var!r}"
-                )
-
-        for var in self.positional:
-            if var not in self.required and var != self.requires_config:
-                raise errors.TypeDefinitionError(
-                    f"{self.callable}: {var!r} is in positionals but not in required"
-                )
-
-    def __eq__(self, other: object) -> bool:
-        if not isinstance(other, ConfigType):
-            return NotImplemented
-        return (
-            self.name == other.name
-            and self.doc == other.doc
-            and self.types == other.types
-            and self.positional == other.positional
-            and self.required == other.required
-            and self.allow_unknowns == other.allow_unknowns
-            and self.requires_config == other.requires_config
-            and self.raw_class == other.raw_class
-        )
+from .configurables import register
 
 
 class LazySectionRef:
@@ -220,10 +56,10 @@ class LazySectionRef:
         """:return: :obj:`pkgcore.config.central.CollapsedConfig`."""
         if self.cached_config is None:
             config = self.cached_config = self._collapse()
-            if self.typename is not None and config.type.name != self.typename:
+            if self.typename is not None and config.type.typename != self.typename:
                 raise errors.ConfigurationError(
                     f"{self._describe()} should be of type "
-                    f"{self.typename!r}, got {config.type.name!r}"
+                    f"{self.typename!r}, got {config.type.typename!r}"
                 )
         return self.cached_config
 
@@ -505,7 +341,7 @@ ConfigSectionFromStringDict = partial(DictConfigSection, convert_string)
 AutoConfigSection = partial(DictConfigSection, convert_hybrid)
 
 
-@configurable(
+@register(
     typename="configsection",
     types={"parser": "callable", "path": "str"},
     positional=["path", "parser"],

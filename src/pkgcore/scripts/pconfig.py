@@ -9,15 +9,14 @@ from snakeoil.errors import dump_error
 from snakeoil.klass import get_subclasses_of
 from snakeoil.python_namespaces import import_submodules_of
 
-from ..config import basics, errors
-from ..config.hint import ConfigHint
+from ..config import configurables, errors
 from ..ebuild import atom
 from ..util import commandline
 
 
 def dump_section(config, out):
     out.first_prefix.append("    ")
-    out.write(f"# typename of this section: {config.type.name}")
+    out.write(f"# typename of this section: {config.type.typename}")
     out.write(
         f"class {config.type.callable.__module__}.{config.type.callable.__name__};"
     )
@@ -173,7 +172,7 @@ def describe_class_main(
 ):
     """Describe the arguments a class needs."""
     try:
-        type_obj = basics.ConfigType(options.target_class)
+        type_obj = configurables.get_definition(options.target_class)
     except errors.TypeDefinitionError:
         err.write("Not a valid type!")
         return 1
@@ -275,17 +274,21 @@ def all_configurables():
     # memory due to tests being ran.  Still filter.
     for cls in get_subclasses_of(object):  # yep, walking the full class hierachy.
         # TODO: rewrite this to the eventual snakeoil.registry
-        if config_hint := getattr(cls, "pkgcore_config_type", None):
-            assert isinstance(config_hint, ConfigHint)
+        try:
+            _ = configurables.get_definition(cls)
             yield cls
+        except errors.TypeDefinitionError:
+            # it's not a configurable.  This code exists until a full registry is
+            # added.
+            pass
 
 
-configurables = subparsers.add_parser(
+configurables_parser = subparsers.add_parser(
     "configurables",
     parents=shared_options,
     description="list registered configurables (may not be complete)",
 )
-configurables.add_argument(
+configurables_parser.add_argument(
     "typename",
     nargs="?",
     default=None,
@@ -295,7 +298,7 @@ configurables.add_argument(
 )
 
 
-@configurables.bind_main_func
+@configurables_parser.bind_main_func
 def configurables_main(options, out: snakeoil.formatters.PlainTextFormatter, _err):
     """List registered configurables."""
 
@@ -306,8 +309,8 @@ def configurables_main(options, out: snakeoil.formatters.PlainTextFormatter, _er
         )
 
     for configurable in sorted(all_configurables(), key=key_func):
-        type_obj = basics.ConfigType(configurable)
-        if options.typename is not None and type_obj.name != options.typename:
+        type_obj = configurables.get_definition(configurable)
+        if options.typename is not None and type_obj.typename != options.typename:
             continue
         out.write(out.bold, f"{configurable.__module__}.{configurable.__name__}")
         write_type(out, type_obj)

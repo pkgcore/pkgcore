@@ -11,7 +11,7 @@ from snakeoil import data_source
 from snakeoil.fileutils import readfile
 from snakeoil.mappings import IndeterminantDict
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..ebuild import ebd, ebuild_built
 from ..ebuild.cpv import VersionedCPV
 from ..ebuild.errors import InvalidCPV
@@ -22,7 +22,7 @@ from . import repo_ops
 from .contents import ContentsFile
 
 
-@configurable(
+@register(
     typename="repo",
     types={
         "cache_location": "str",
@@ -225,7 +225,7 @@ class _WrappedInstalledPkg(pkg_base.wrapper):
         )
 
 
-@configurable(
+@register(
     typename="repo",
     types={
         "cache_location": "str",

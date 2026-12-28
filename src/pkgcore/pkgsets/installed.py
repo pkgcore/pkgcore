@@ -2,7 +2,7 @@ __all__ = ("Installed", "VersionedInstalled")
 
 import operator
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..restrictions import packages, values
 
 
@@ -21,7 +21,7 @@ class _Base:
                 yield self.getter(pkg)
 
 
-@configurable(
+@register(
     typename="pkgset", types={"vdb": "refs:repo"}, positional=["vdb"], required=["vdb"]
 )
 class Installed(_Base):
@@ -30,7 +30,7 @@ class Installed(_Base):
     getter = operator.attrgetter("slotted_atom")
 
 
-@configurable(
+@register(
     typename="pkgset", types={"vdb": "refs:repo"}, positional=["vdb"], required=["vdb"]
 )
 class VersionedInstalled(_Base):

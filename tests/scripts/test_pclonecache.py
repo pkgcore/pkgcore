@@ -1,10 +1,10 @@
 from pkgcore.config import basics
-from pkgcore.config.hint import configurable
+from pkgcore.config.configurables import register
 from pkgcore.scripts import pclonecache
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
-@configurable(typename="cache", types={"readonly": "bool"})
+@register(typename="cache", types={"readonly": "bool"})
 class Cache:
     def __init__(self, readonly=True):
         self.readonly = self.frozen = readonly

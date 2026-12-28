@@ -8,12 +8,12 @@ from os.path import join as pjoin
 
 from snakeoil.fileutils import AtomicWriteFile, readfile_ascii
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..log import logger
 from . import base
 
 
-@configurable(
+@register(
     typename="syncer",
     types={
         "basedir": "str",

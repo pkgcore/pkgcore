@@ -20,7 +20,7 @@ from snakeoil.osutils import sizeof_fmt
 from snakeoil.sequences import iflatten_instance
 from snakeoil.strings import pluralism
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..log import logger
 
 
@@ -89,7 +89,7 @@ class use_expand_filter:
         return frozenset(usel), ue_dict
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class Formatter:
     """Base Formatter class: All formatters should be subclasses of this."""
 
@@ -107,7 +107,7 @@ class Formatter:
         """Called at the end, normally for summary information"""
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class BasicFormatter(Formatter):
     """A basic formatter, intended for scripts"""
 
@@ -115,7 +115,7 @@ class BasicFormatter(Formatter):
         self.out.write(op.pkg.key)
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class VerboseFormatter(Formatter):
     """Formatter with output forced into verbose mode."""
 
@@ -124,7 +124,7 @@ class VerboseFormatter(Formatter):
         super().__init__(**kwargs)
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class PkgcoreFormatter(Formatter):
     """The original pkgcore output"""
 
@@ -140,7 +140,7 @@ class PkgcoreFormatter(Formatter):
             self.out.write(f"{op.desc.ljust(7)} {p}")
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class CountingFormatter(Formatter):
     """Subclass for formatters that count packages"""
 
@@ -192,7 +192,7 @@ class CountingFormatter(Formatter):
             self.out.write()
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class PortageFormatter(CountingFormatter):
     """Formatter designed to resemble portage output."""
 
@@ -546,6 +546,6 @@ class PortageFormatter(CountingFormatter):
                         )
 
 
-@configurable(typename="pmerge_formatter", raw_class=True)
+@register(typename="pmerge_formatter", raw_class=True)
 class PortageVerboseFormatter(VerboseFormatter, PortageFormatter):
     """Formatter designed to resemble portage output in verbose mode."""

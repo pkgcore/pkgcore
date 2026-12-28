@@ -1,11 +1,11 @@
 __all__ = ("cvs_syncer",)
 
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from . import base
 
 
-@configurable(
+@register(
     typename="syncer",
     types={
         "basedir": "str",

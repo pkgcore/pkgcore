@@ -2,20 +2,18 @@ import pytest
 from snakeoil.errors import walk_exception_chain
 
 from pkgcore.config import basics, central, errors
-from pkgcore.config.hint import configurable
+from pkgcore.config.configurables import register
 
 
 # A bunch of functions used from various tests below.
-@configurable(
+@register(
     typename="repo", types={"cache": "str"}, positional=["cache"], required=["cache"]
 )
 def repo(cache):
     return cache
 
 
-@configurable(
-    typename="drawer", types={"content": "ref:drawer", "contents": "refs:drawer"}
-)
+@register(typename="drawer", types={"content": "ref:drawer", "contents": "refs:drawer"})
 def drawer(content=None, contents=None):
     return content, contents
 
@@ -199,7 +197,7 @@ def test_inherit():
 
 
 def test_no_object_returned():
-    @configurable(typename="noop")
+    @register(typename="noop")
     def noop():
         """Do not do anything."""
 
@@ -242,7 +240,7 @@ def test_not_callable():
 
 
 def test_raises_instantiationerror():
-    @configurable(typename="myrepo")
+    @register(typename="myrepo")
     def myrepo():
         raise Exception("I raised")
 
@@ -265,7 +263,7 @@ def test_raises_instantiationerror():
 
 
 def test_raises():
-    @configurable(typename="myrepo")
+    @register(typename="myrepo")
     def myrepo():
         raise ValueError("I raised")
 
@@ -297,7 +295,7 @@ def test_raises():
 
 
 def test_pargs():
-    @configurable(
+    @register(
         typename="myrepo",
         types={"notp": "str", "p": "str"},
         positional=["p"],
@@ -324,7 +322,7 @@ def test_pargs():
 
 
 def test_autoexec():
-    @configurable(typename="configsection")
+    @register(typename="configsection")
     def autoloader():
         return {
             "spork": basics.HardCodedConfigSection({"class": repo, "cache": "test"})
@@ -349,7 +347,7 @@ def test_autoexec():
 def test_reload():
     mod_dict = {"class": repo, "cache": "test"}
 
-    @configurable(typename="configsection")
+    @register(typename="configsection")
     def autoloader():
         return {"spork": basics.HardCodedConfigSection(mod_dict)}
 
@@ -386,7 +384,7 @@ def test_instantiate_default_ref():
 
 
 def test_allow_unknowns():
-    @configurable(typename="myrepo", allow_unknowns=True)
+    @register(typename="myrepo", allow_unknowns=True)
     def myrepo(**kwargs):
         return kwargs
 
@@ -402,7 +400,7 @@ def test_reinstantiate_after_raise():
     # reprocess already processed section_ref args.
     spork = object()
 
-    @configurable(
+    @register(
         typename="myrepo",
         types={"thing": "ref:spork"},
         positional=["thing"],
@@ -412,7 +410,7 @@ def test_reinstantiate_after_raise():
         assert thing is spork
         raise errors.ComplexInstantiationError("I suck")
 
-    @configurable(typename="spork")
+    @register(typename="spork")
     def spork_producer():
         return spork
 
@@ -450,7 +448,7 @@ def test_reinstantiate_after_raise():
 
 
 def test_instantiation_caching():
-    @configurable(typename="drawer")
+    @register(typename="drawer")
     def myrepo():
         return object()
 
@@ -501,7 +499,7 @@ def test_collapse_named_errors():
 
 
 def test_recursive_autoload():
-    @configurable(typename="configsection")
+    @register(typename="configsection")
     def autoloader():
         return {
             "autoload-sub": basics.HardCodedConfigSection({"class": autoloader}),
@@ -585,12 +583,12 @@ def test_recursive_inherit():
 
 
 def test_ref_is_cached():
-    @configurable(typename="myspork")
+    @register(typename="myspork")
     def myspork():
         # a fresh instance each call, so identity below means it was cached
         return object()
 
-    @configurable(
+    @register(
         typename="myspork",
         types={"target": "ref:myspork"},
         positional=["target"],
@@ -614,15 +612,15 @@ def test_ref_is_cached():
 
 
 def test_typecheck():
-    @configurable(typename="repo", types={"myrepo": "ref:repo"})
+    @register(typename="repo", types={"myrepo": "ref:repo"})
     def reporef(myrepo=None):
         return myrepo
 
-    @configurable(typename="repo", types={"myrepo": "refs:repo"})
+    @register(typename="repo", types={"myrepo": "refs:repo"})
     def reporefs(myrepo=None):
         return myrepo
 
-    @configurable(typename="repo")
+    @register(typename="repo")
     def myrepo():
         return "repo!"
 
@@ -779,7 +777,7 @@ def test_broken_default():
 
 
 def test_instantiate_broken_ref():
-    @configurable(typename="drawer")
+    @register(typename="drawer")
     def broken():
         raise errors.ComplexInstantiationError("broken")
 
@@ -820,7 +818,7 @@ def test_instantiate_broken_ref():
 
 
 def test_autoload_instantiationerror():
-    @configurable(typename="configsection")
+    @register(typename="configsection")
     def broken():
         raise errors.ComplexInstantiationError("broken")
 
@@ -855,19 +853,15 @@ def test_autoload_wrong_type():
 
 
 def test_lazy_refs():
-    @configurable(
-        typename="repo", types={"myrepo": "lazy_ref:repo", "thing": "lazy_ref"}
-    )
+    @register(typename="repo", types={"myrepo": "lazy_ref:repo", "thing": "lazy_ref"})
     def reporef(myrepo=None, thing=None):
         return myrepo, thing
 
-    @configurable(
-        typename="repo", types={"myrepo": "lazy_refs:repo", "thing": "lazy_refs"}
-    )
+    @register(typename="repo", types={"myrepo": "lazy_refs:repo", "thing": "lazy_refs"})
     def reporefs(myrepo=None, thing=None):
         return myrepo, thing
 
-    @configurable(typename="repo")
+    @register(typename="repo")
     def myrepo():
         return "repo!"
 

@@ -10,7 +10,7 @@ from itertools import chain
 
 from snakeoil.iterables import iter_sort
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..operations import repo as repo_interface
 from . import errors, prototype
 
@@ -58,7 +58,7 @@ class operations(repo_interface.operations_proxy):
         return ret
 
 
-@configurable(typename="repo", types={"repos": "refs:repo"})
+@register(typename="repo", types={"repos": "refs:repo"})
 class tree(prototype.tree):
     """Repository combining multiple repos together.
 

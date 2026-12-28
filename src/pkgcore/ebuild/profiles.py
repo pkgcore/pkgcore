@@ -22,7 +22,7 @@ from snakeoil.mappings import ImmutableDict
 from snakeoil.sequences import split_negations, unique_stable
 
 from ..config import errors
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..fs.livefs import sorted_scan
 from ..log import logger
 from . import const, cpv, misc, repo_objs
@@ -931,7 +931,7 @@ class ProfileStack:
         return frozenset(self._collapse_generic("profile_set", clear=True))
 
 
-@configurable(
+@register(
     typename="profile",
     types={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
     positional=["basepath", "profile"],
@@ -1002,7 +1002,7 @@ class UserProfileNode(ProfileNode, caching=False):
         return ((self.override_path, None, None),)
 
 
-@configurable(
+@register(
     typename="profile",
     types={
         "load_profile_base": "bool",

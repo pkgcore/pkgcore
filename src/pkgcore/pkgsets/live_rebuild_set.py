@@ -3,12 +3,12 @@
 Note: HACK. Quick proof of concept, could do with cleaning up.
 """
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..repository.util import RepositoryGroup
 from .installed import VersionedInstalled
 
 
-@configurable(
+@register(
     typename="pkgset",
     types={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},
     positional=["vdb", "repos", "eclasses"],

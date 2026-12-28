@@ -2,11 +2,11 @@ __all__ = ("svn_syncer",)
 
 import os
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from . import base
 
 
-@configurable(
+@register(
     typename="syncer",
     types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
 )

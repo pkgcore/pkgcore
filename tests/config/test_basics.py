@@ -1,31 +1,12 @@
 import pytest
 
-from pkgcore.config import basics, central, errors
-from pkgcore.config.hint import ConfigHint, configurable
+from pkgcore.config import basics, central, configurables, errors
+from pkgcore.config.configurables import register
 from pkgcore.test.config import assert_config_type
 
 
 def passthrough(*args, **kwargs):
     return args, kwargs
-
-
-def test_invalid_config_types():
-    """Assert that names taken by sections, aren't used"""
-    for var in ("class", "inherit", "default"):
-
-        @configurable(types={var: "str"})
-        def testtype():
-            pass
-
-        with pytest.raises(errors.TypeDefinitionError):
-            basics.ConfigType(testtype)
-
-    @configurable(positional=["foo"])
-    def test(*args):
-        pass
-
-    with pytest.raises(errors.TypeDefinitionError):
-        basics.ConfigType(test)
 
 
 # the docstrings aren't part of the test, but using 'pass' instead
@@ -46,185 +27,6 @@ def nonopt(one, two):
 
 def alltypes(alist=(), astr="astr", abool=True, aref=object(), anint=3, along=3):
     """Function taking lots of kinds of args."""
-
-
-class NewStyleStrClass:
-    def __init__(self, one, two="two"):
-        """Newstyle testclass."""
-
-    def test_member(self, one):
-        """Newstyle memberfunc."""
-
-
-class NewStyleClass:
-    def __init__(self, one, two=object()):
-        """Newstyle testclass."""
-
-    def member(self, one):
-        """Newstyle memberfunc."""
-
-
-class OldStyleClass:
-    def __init__(self, one, two=object()):
-        """Newstyle testclass."""
-
-    def member(self, one):
-        """Newstyle memberfunc."""
-
-
-class TestConfigTypeFromFunction:
-    def test_invalid(self):
-        with pytest.raises(TypeError):
-            basics.ConfigType(argsfunc)
-        with pytest.raises(TypeError):
-            basics.ConfigType(kwargsfunc)
-
-    def test_basic(self):
-        nonopt_type = basics.ConfigType(nonopt)
-        assert nonopt_type.name == "nonopt"
-        assert nonopt_type.types == {"one": "str", "two": "str"}
-        assert nonopt_type.required == ("one", "two")
-        assert nonopt_type.positional == ("one", "two")
-
-    def test_default_types(self):
-        test_type = basics.ConfigType(alltypes)
-        assert test_type.types == {
-            "alist": "list",
-            "astr": "str",
-            "abool": "bool",
-            "anint": "int",
-            "along": "int",
-        }
-        assert not test_type.required
-
-    @pytest.mark.parametrize(
-        "func",
-        (
-            pytest.param(NewStyleClass(1).member, id="newstyle_instance"),
-            pytest.param(OldStyleClass(1).member, id="oldstyle_instance"),
-            pytest.param(NewStyleClass.member, id="newstyle_class"),
-            pytest.param(OldStyleClass.member, id="oldstyle_class"),
-        ),
-    )
-    def test_class_member(self, func):
-        test_type = basics.ConfigType(func)
-        assert test_type.name == "member"
-        assert test_type.required == ("one",)
-
-
-class TestConfigType:
-    def test_eq(self):
-        assert basics.ConfigType(nonopt) == basics.ConfigType(nonopt)
-        assert basics.ConfigType(nonopt) != basics.ConfigType(alltypes)
-        assert basics.ConfigType(nonopt) != object()
-
-
-class TestConfigTypeFromClass:
-    def _test_basics(self, klass, name, two_override=None):
-        test_type = basics.ConfigType(klass)
-        assert test_type.name == name
-        assert set(test_type.required) == {"one"}
-        target_types = {"one": "str"}
-        if two_override is not None:
-            target_types["two"] = two_override
-        assert target_types == test_type.types
-        assert test_type.name == name
-
-    def test_oldstyle(self):
-        self._test_basics(OldStyleClass, "OldStyleClass")
-
-    def test_newstyle(self):
-        self._test_basics(NewStyleClass, "NewStyleClass")
-
-    def test_defaults_str(self):
-        self._test_basics(NewStyleStrClass, "NewStyleStrClass", two_override="str")
-
-    def test_config_hint(self):
-        @configurable(types={"two": "bool"}, doc="interesting")
-        class Class(NewStyleClass):
-            pass
-
-        self._test_basics(Class, "Class", two_override="bool")
-        assert "interesting" == basics.ConfigType(Class).doc
-
-    def test_object_init(self):
-        class kls:
-            pass
-
-        conf = basics.ConfigType(kls)
-        assert not conf.types
-        assert not conf.required
-
-    def test_builtin_targets(self):
-        # ensure it's a type error, rather than an attributeerror
-        # from not being able to pull func_code
-        with pytest.raises(TypeError):
-            basics.ConfigType(dict)
-
-    def test_builtin_full_override(self):
-        # check our assumptions...
-        # and yes, the signatures below are for file rather than
-        # dict; we need a cpy class for the test, the ConfigHint doesn't
-        # have to be accurate however
-        class cls(dict):
-            __slots__ = ()
-
-        with pytest.raises(TypeError):
-            basics.ConfigType(cls)
-
-        raw_hint = ConfigHint(
-            types={"filename": "str", "mode": "r", "buffering": "int"},
-            typename="file",
-            required=["filename"],
-            positional=["filename"],
-        )
-
-        # make sure it still tries to introspect, and throws typeerror.
-        # introspection is generally wanted- if it must be skipped, the
-        # ConfigHint must make it explicit
-        cls.pkgcore_config_type = raw_hint
-        with pytest.raises(TypeError):
-            basics.ConfigType(cls)
-        cls.pkgcore_config_type = raw_hint.clone(authorative=True)
-        conf = basics.ConfigType(cls)
-        assert conf.name == "file"
-        assert list(conf.required) == ["filename"]
-        assert list(conf.positional) == ["filename"]
-        assert set(conf.types) == {"buffering", "filename", "mode"}
-
-
-class TestConfigHint:
-    def test_configurable_decorator(self):
-        @configurable(typename="spork", types={"foon": "str"})
-        def stuff(*args, **kwargs):
-            return args, kwargs
-
-        assert "spork" == stuff.pkgcore_config_type.typename
-        assert "str" == basics.ConfigType(stuff).types["foon"]
-        assert (("spork",), {}) == stuff("spork")
-
-    def test_clone_unknown_attr(self):
-        with pytest.raises(TypeError):
-            ConfigHint().clone(nonexistent=True)
-
-    def test_clone(self):
-        c = ConfigHint(
-            types={"foo": "list", "one": "str"},
-            # use lists to ensure it forces immutability.
-            positional=["one"],
-            required=["one"],
-            typename="barn",
-            doc="orig doc",
-        )
-        c2 = c.clone(
-            types={"foo": "list", "one": "str", "two": "str"}, required=["one", "two"]
-        )
-        assert c2.types == {"foo": "list", "one": "str", "two": "str"}
-        assert c2.positional == tuple(c.positional)
-        assert c2.required == ("one", "two")
-        assert c2.typename == c.typename
-        assert c2.allow_unknowns == c.allow_unknowns
-        assert c2.doc == c.doc
 
 
 class TestConfigSection:
@@ -294,11 +96,13 @@ class TestConvertString:
             basics.convert_string(None, source["bool"], "frob")
 
     def test_section_ref(self):
-        @configurable(typename="spoon")
+        @register(typename="spoon")
         def spoon():
             """Noop."""
 
-        target_config = central.CollapsedConfig(basics.ConfigType(spoon), {}, None)
+        target_config = central.CollapsedConfig(
+            configurables.get_definition(spoon), {}, None
+        )
 
         class TestCentral:
             def collapse_named_section(self, section):
@@ -315,12 +119,12 @@ class TestConvertString:
             basics.convert_string(TestCentral(), "missing", "ref:spoon").instantiate()
 
     def test_section_refs(self):
-        @configurable(typename="spoon")
+        @register(typename="spoon")
         def spoon():
             """Noop."""
 
-        config1 = central.CollapsedConfig(basics.ConfigType(spoon), {}, None)
-        config2 = central.CollapsedConfig(basics.ConfigType(spoon), {}, None)
+        config1 = central.CollapsedConfig(configurables.get_definition(spoon), {}, None)
+        config2 = central.CollapsedConfig(configurables.get_definition(spoon), {}, None)
 
         class TestCentral:
             def collapse_named_section(self, section):

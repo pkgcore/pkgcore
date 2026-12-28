@@ -38,7 +38,7 @@ from snakeoil.process.namespaces import simple_unshare
 from snakeoil.sequences import unique_stable
 from snakeoil.strings import pluralism
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..exceptions import PermissionDenied
 from ..log import logger
 from ..repository import errors as repo_errors
@@ -810,7 +810,7 @@ class OverlayedProfiles(Profiles):
         return frozenset(chain.from_iterable(self._profiles_instances))
 
 
-@configurable(
+@register(
     typename="repo_config",
     types={
         "config_name": "str",
@@ -1227,7 +1227,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
         return frozenset(self.base_profile.pkg_deprecated[1])
 
 
-@configurable(
+@register(
     typename="repo_config",
     types={
         "config_name": "str",

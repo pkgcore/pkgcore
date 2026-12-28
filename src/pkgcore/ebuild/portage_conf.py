@@ -26,7 +26,7 @@ from .. import const
 from .. import exceptions as base_errors
 from ..config import basics
 from ..config import errors as config_errors
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..fs.livefs import sorted_scan
 from ..log import logger
 from ..pkgsets.glsa import SecurityUpgrades
@@ -47,7 +47,7 @@ def my_convert_hybrid(manager, val, arg_type):
     return basics.convert_hybrid(manager, val, arg_type)
 
 
-@configurable(
+@register(
     typename="pkgset",
     types={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
     positional=["ebuild_repo", "vdb", "profile"],

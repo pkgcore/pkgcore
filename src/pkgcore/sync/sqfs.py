@@ -1,11 +1,11 @@
 __all__ = ("sqfs_syncer",)
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from . import base
 from .http import http_syncer
 
 
-@configurable(
+@register(
     typename="syncer",
     types={
         "basedir": "str",

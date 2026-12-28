@@ -11,7 +11,7 @@ import os
 import subprocess
 from os.path import join as pjoin
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..os_data import portage_gid, portage_uid
 from ..spawn import bash_command, is_userpriv_capable
 from . import base, errors, fetchable
@@ -23,7 +23,7 @@ class MalformedCommand(errors.FetchError):
         self.command = command
 
 
-@configurable(
+@register(
     typename="fetcher",
     types={
         "attempts": "int",

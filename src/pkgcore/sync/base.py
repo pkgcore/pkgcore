@@ -18,7 +18,7 @@ import sys
 from importlib import import_module
 
 from .. import os_data
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..exceptions import PkgcoreUserException
 from ..log import logger
 
@@ -55,7 +55,7 @@ class MissingBinary(SyncError):
         super().__init__(f"{msg}: {binary!r}")
 
 
-@configurable(
+@register(
     typename="syncer",
     types={
         "default_verbosity": "int",
@@ -147,7 +147,7 @@ class Syncer:
         return 0
 
 
-@configurable(
+@register(
     typename="syncer",
     types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
 )
@@ -225,7 +225,7 @@ class ExternalSyncer(Syncer):
             return uri
 
 
-@configurable(
+@register(
     typename="syncer",
     types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
 )
@@ -276,7 +276,7 @@ def _load_syncers():
         yield syncer_cls
 
 
-@configurable(
+@register(
     typename="syncer",
     types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
     positional=["basedir", "uri"],

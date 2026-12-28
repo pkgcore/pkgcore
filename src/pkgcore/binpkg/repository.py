@@ -14,7 +14,7 @@ from snakeoil.data_source import data_source, local_source
 from snakeoil.klass import alias_attr, jit_attr, jit_attr_named
 from snakeoil.mappings import DictMixin, StackedDict
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..ebuild import ebd, ebuild_built
 from ..ebuild.cpv import VersionedCPV
 from ..fs.contents import contentsSet, offset_rewriter
@@ -192,7 +192,7 @@ class StackedCache(StackedDict):
         self._dicts[0].pop(key)
 
 
-@configurable(
+@register(
     typename="repo",
     types={"cache_version": "str", "location": "str", "repo_id": "str"},
     positional=["location"],

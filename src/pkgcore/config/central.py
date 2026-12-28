@@ -19,6 +19,8 @@ from collections import defaultdict, deque, namedtuple
 from snakeoil import klass, mappings
 from snakeoil.compatibility import IGNORED_EXCEPTIONS
 
+from pkgcore.config.configurables import Definition, get_definition
+
 from . import basics, errors
 
 _section_data = namedtuple("_section_data", ["name", "section"])
@@ -45,7 +47,7 @@ class _ConfigMapping(mappings.DictMixin):
 
     def __getitem__(self, key: str) -> typing.Any:
         conf = self.manager.collapse_named_section(key, raise_on_missing=False)
-        if conf is None or conf.type.name != self.typename:
+        if conf is None or conf.type.typename != self.typename:
             raise KeyError(key)
         return conf.instantiate()
 
@@ -59,12 +61,12 @@ class _ConfigMapping(mappings.DictMixin):
                 # something that can be collapsed)
                 pass
             else:
-                if collapsed.type.name == self.typename:
+                if collapsed.type.typename == self.typename:
                     yield name
 
     def __contains__(self, key: str) -> bool:
         conf = self.manager.collapse_named_section(key, raise_on_missing=False)
-        return conf is not None and conf.type.name == self.typename
+        return conf is not None and conf.type.typename == self.typename
 
 
 class _ConfigStack(defaultdict[str, list[typing.Any]]):
@@ -86,7 +88,7 @@ class CollapsedConfig:
 
     :meth:`instantiate` creates the object.
 
-    :type type: :obj:`basics.ConfigType`
+    :type type: :obj:`configurables.Definition`
     :ivar type: Our type.
     :type config: dict
     :ivar config: The supplied configuration values.
@@ -96,14 +98,14 @@ class CollapsedConfig:
     :ivar name: our section name or C{None} for an anonymous section.
     """
 
-    type_obj: basics.ConfigType
+    type_obj: Definition
     config: dict[str, typing.Any]
     debug: bool
     default: bool
 
     def __init__(
         self,
-        type_obj: basics.ConfigType,
+        type_obj: Definition,
         config: dict[str, typing.Any],
         manager,
         debug: bool = False,
@@ -384,10 +386,10 @@ class ConfigManager:
                     f"Failed collapsing autoload section {name!r}"
                 ) from e
 
-            if collapsed.type.name != "configsection":
+            if collapsed.type.typename != "configsection":
                 raise errors.ConfigurationError(
                     f"Section {name!r} is marked as autoload but "
-                    f"type is {collapsed.type.name}, not configsection"
+                    f"type is {collapsed.type.typename}, not configsection"
                 )
             try:
                 instance = collapsed.instantiate()
@@ -395,7 +397,7 @@ class ConfigManager:
                 raise
             except Exception as e:
                 raise errors.AutoloadInstantiationError(name) from e
-            if collapsed.type.name == "configsection":
+            if collapsed.type.typename == "configsection":
                 self._integrate_config_source(instance)
 
     def sections(self) -> typing.Iterator[str]:
@@ -496,7 +498,7 @@ class ConfigManager:
         kls = config_stack.render_value(self, "class", "callable")
         if kls is None:
             raise errors.ConfigurationError("no class specified")
-        type_obj = basics.ConfigType(kls)
+        type_obj = get_definition(kls)
         is_default = bool(config_stack.render_value(self, "default", "bool"))
 
         for key in ("inherit", "inherit-only", "class", "default"):
@@ -518,7 +520,7 @@ class ConfigManager:
             if self._section_is_inherit_only(sections[0]):
                 continue
             obj = self.collapse_named_section(name)
-            type_map[obj.type.name][name] = obj
+            type_map[obj.type.typename][name] = obj
         return mappings.ImmutableDict(
             (k, mappings.ImmutableDict(v)) for k, v in type_map.items()
         )

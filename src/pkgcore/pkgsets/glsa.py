@@ -13,7 +13,7 @@ from snakeoil.compatibility import IGNORED_EXCEPTIONS
 from snakeoil.iterables import caching_iter
 from snakeoil.klass import GenericEquality
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..ebuild import atom, cpv
 from ..ebuild import restricts as atom_restricts
 from ..log import logger
@@ -22,7 +22,7 @@ from ..repository.util import get_virtual_repos
 from ..restrictions import packages, restriction, values
 
 
-@configurable(
+@register(
     typename="pkgset", types={"src": "ref:repo"}, positional=["src"], required=["src"]
 )
 class GlsaDirSet(GenericEquality):
@@ -247,7 +247,7 @@ def find_vulnerable_repo_pkgs(glsa_src, repo, grouped=False, arch=None):
             yield restrict, matches
 
 
-@configurable(
+@register(
     typename="pkgset",
     types={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
     positional=["ebuild_repo", "vdb", "arch"],

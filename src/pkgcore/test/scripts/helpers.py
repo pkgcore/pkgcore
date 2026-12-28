@@ -4,10 +4,10 @@ from snakeoil.cli import arghparse
 from snakeoil.test import argparse_helpers
 
 from ...config import basics, central
-from ...config.hint import configurable
+from ...config.configurables import register
 
 
-@configurable(typename="domain")
+@register(typename="domain")
 class fake_domain:
     def __init__(self):
         pass

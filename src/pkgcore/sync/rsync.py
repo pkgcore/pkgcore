@@ -14,11 +14,11 @@ from email.utils import parsedate_to_datetime
 from itertools import islice
 from os.path import join as pjoin
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from . import base
 
 
-@configurable(
+@register(
     typename="syncer",
     types={
         "basedir": "str",
@@ -166,7 +166,7 @@ class rsync_syncer(base.ExternalSyncer):
         raise base.SyncError("all attempts failed")
 
 
-@configurable(
+@register(
     typename="syncer",
     types={
         "basedir": "str",

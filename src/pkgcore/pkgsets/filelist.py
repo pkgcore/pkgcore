@@ -11,14 +11,14 @@ from snakeoil.fileutils import AtomicWriteFile, readlines_ascii
 
 from .. import os_data
 from ..config import errors
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..ebuild import const
 from ..ebuild.atom import atom
 from ..log import logger
 from ..package.errors import InvalidDependency
 
 
-@configurable(
+@register(
     typename="pkgset",
     types={"gid": "int", "location": "str", "mode": "int"},
     positional=["location"],
@@ -109,7 +109,7 @@ class FileList:
             raise
 
 
-@configurable(
+@register(
     typename="pkgset",
     types={"gid": "int", "location": "str", "mode": "int"},
     requires_config="config",

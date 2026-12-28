@@ -1,13 +1,13 @@
 import pytest
 
 from pkgcore.config import basics, errors
-from pkgcore.config.hint import configurable
+from pkgcore.config.configurables import register
 from pkgcore.ebuild.repository import UnconfiguredTree
 from pkgcore.scripts import pconfig
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
-@configurable(
+@register(
     typename="spork",
     types={"reff": "ref:spork"},
     positional=["reff"],
@@ -17,17 +17,17 @@ def spork(reff):
     """Test thing."""
 
 
-@configurable(typename="foon")
+@register(typename="foon")
 def foon():
     pass
 
 
-@configurable(typename="spork")
+@register(typename="spork")
 def pseudospork():
     pass
 
 
-@configurable(
+@register(
     typename="multi",
     types={
         "string": "str",
@@ -45,18 +45,12 @@ def multi(**kwargs):
     """Just something taking all kinds of args."""
 
 
-# "in positional but not in required" is an error.
-@configurable(positional=["foon"])
-def broken_type(*args):
-    """Noop."""
-
-
-@configurable(typename="counter", types={"count": "int"})
+@register(typename="counter", types={"count": "int"})
 def counter(count=0):
     """Configurable with an int setting."""
 
 
-@configurable(types={"inc": "list"}, allow_unknowns=True)
+@register(typename="increment", types={"inc": "list"}, allow_unknowns=True)
 def increment(inc=()):
     """Noop."""
 
@@ -101,9 +95,6 @@ class DescribeClassTest(ArgParseMixin):
             "tests.scripts.test_pconfig.increment",
         )
 
-    def test_broken_type(self):
-        self.assertErr(["Not a valid type!"], "tests.scripts.test_pconfig.broken_type")
-
 
 class TestClasses(ArgParseMixin):
     _argparser = pconfig.classes
@@ -112,7 +103,7 @@ class TestClasses(ArgParseMixin):
         sections = []
         for i in range(10):
 
-            @configurable(typename="spork")
+            @register(typename="spork")
             def noop():
                 """noop"""
 
@@ -304,7 +295,7 @@ class TestUncollapsable(ArgParseMixin):
 
 
 class TestConfigurables(ArgParseMixin):
-    _argparser = pconfig.configurables
+    _argparser = pconfig.configurables_parser
 
     def test_configurables(self):
         self.assertError("unrecognized arguments: bar", "foo", "bar")

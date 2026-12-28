@@ -11,14 +11,14 @@ from os.path import join as pjoin
 
 from snakeoil.fileutils import readlines_utf8
 
-from ..config.hint import configurable
+from ..config.configurables import register
 from ..ebuild.cpv import VersionedCPV
 from ..ebuild.errors import InvalidCPV
 from . import errors, fs_template
 
 
 # TODO: different way of passing in default auxdbkeys and location
-@configurable(
+@register(
     typename="cache",
     types={
         "readonly": "bool",
@@ -161,7 +161,7 @@ class database(fs_template.FsBased):
                 yield p[len_base + 1 :]
 
 
-@configurable(
+@register(
     typename="cache",
     types={"auxdbkeys": "list", "label": "str", "location": "str", "readonly": "bool"},
     positional=["location"],

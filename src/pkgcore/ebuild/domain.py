@@ -30,9 +30,9 @@ from ..binpkg import repository as binary_repo
 from ..cache.flat_hash import md5_cache
 from ..config import basics
 from ..config import errors as config_errors
+from ..config.configurables import register
 from ..config.domain import Failure
 from ..config.domain import domain as config_domain
-from ..config.hint import configurable
 from ..fs.livefs import iter_scan, sorted_scan
 from ..log import logger
 from ..repository import errors as repo_errors
@@ -241,7 +241,7 @@ def load_property(
 # selected by config)
 # XXX ouch, verify this crap and add defaults and stuff
 # TODO this is missing defaults
-@configurable(
+@register(
     typename="domain",
     types={
         "CBUILD": "str",

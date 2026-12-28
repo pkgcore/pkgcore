@@ -15,7 +15,7 @@ from snakeoil.data_source import local_source
 from snakeoil.klass import jit_attr_ext_method
 from snakeoil.mappings import ImmutableDict, StackedDict
 
-from ..config.hint import configurable
+from ..config.configurables import register
 
 
 class base:
@@ -84,7 +84,7 @@ class base:
         self.__dict__["_eclass_data_inst_cache"] = WeakValueDictionary()
 
 
-@configurable(
+@register(
     typename="eclass_cache",
     types={"location": "str", "path": "str"},
     positional=["path"],
@@ -115,7 +115,7 @@ class cache(base):
         return ImmutableDict(ec)
 
 
-@configurable(
+@register(
     typename="eclass_cache",
     types={"caches": "refs:eclass_cache", "eclassdir": "str", "location": "str"},
     positional=["caches"],

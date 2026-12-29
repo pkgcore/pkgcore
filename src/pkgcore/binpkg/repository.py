@@ -195,7 +195,6 @@ class StackedCache(StackedDict):
 @register(
     typename="repo",
     types={"cache_version": "str", "location": "str", "repo_id": "str"},
-    positional=["location"],
     required=["location"],
 )
 class tree(prototype.tree):

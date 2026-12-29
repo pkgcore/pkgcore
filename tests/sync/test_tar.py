@@ -53,7 +53,6 @@ class TestTarSyncer:
                 "uri": "str",
                 "usersync": "bool",
             },
-            positional=["basedir", "uri"],
             required=["basedir", "uri"],
         )
 

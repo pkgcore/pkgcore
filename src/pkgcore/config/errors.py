@@ -106,7 +106,6 @@ class ComplexInstantiationError(ConfigurationError):
     """Exception occurred during instantiation.
 
     :ivar callable: callable object which failed during instantiation.
-    :ivar pargs: positional args passed to callable.
     :ivar kwargs: keyword args passed to callable.
     :ivar exc: original exception object or None.
 
@@ -118,9 +117,7 @@ class ComplexInstantiationError(ConfigurationError):
     this, but that will lose the traceback.
     """
 
-    def __init__(
-        self, message=None, exception=None, callable_obj=None, pargs=None, kwargs=None
-    ):
+    def __init__(self, message=None, exception=None, callable_obj=None, kwargs=None):
         if message is not None:
             super().__init__(message)
         elif exception is not None:
@@ -129,7 +126,6 @@ class ComplexInstantiationError(ConfigurationError):
             raise ValueError("specify at least one of message and exception")
         self.message = message
         self.callable = callable_obj
-        self.pargs = pargs
         self.kwargs = kwargs
         self.exc = exception
 

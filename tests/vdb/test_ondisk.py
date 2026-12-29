@@ -13,7 +13,6 @@ class Test_tree:
                 "location": "str",
                 "repo_id": "str",
             },
-            positional=["location"],
             required=["location"],
         )
 
@@ -32,6 +31,5 @@ class TestConfiguredTree:
                 "repo_id": "str",
                 "vdb": "str",
             },
-            positional=["vdb", "domain", "domain_settings"],
             required=["vdb", "domain", "domain_settings"],
         )

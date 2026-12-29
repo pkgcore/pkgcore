@@ -204,14 +204,11 @@ class CollapsedConfig:
         if self.type.raw_class:
             return callable_obj
 
-        pargs = []
-        for var in self.type.positional:
-            pargs.append(config.pop(var))
         # Python is basically the worst language ever:
         # TypeError: repo() argument after ** must be a dictionary
         configdict = dict(config)
         try:
-            self._instance = callable_obj(*pargs, **configdict)
+            self._instance = callable_obj(**configdict)
         except IGNORED_EXCEPTIONS:
             raise
         except Exception as e:
@@ -223,7 +220,6 @@ class CollapsedConfig:
             raise errors.ComplexInstantiationError(
                 "No object returned",
                 callable_obj=callable_obj,
-                pargs=pargs,
                 kwargs=configdict,
             )
 

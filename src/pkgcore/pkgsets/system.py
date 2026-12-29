@@ -10,7 +10,6 @@ from ..config.configurables import register
 @register(
     typename="pkgset",
     types={"profile": "ref:profile"},
-    positional=["profile"],
     required=["profile"],
 )
 class SystemSet:

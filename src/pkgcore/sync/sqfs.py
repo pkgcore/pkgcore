@@ -14,7 +14,6 @@ from .http import http_syncer
         "uri": "str",
         "usersync": "bool",
     },
-    positional=["basedir", "uri"],
     required=["basedir", "uri"],
 )
 class sqfs_syncer(http_syncer):

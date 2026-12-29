@@ -260,7 +260,6 @@ def load_property(
         "root": "str",
         "vdb": "lazy_refs:repo",
     },
-    positional=["profile", "repos", "vdb"],
     required=["repos", "profile", "vdb"],
     allow_unknowns=True,
 )

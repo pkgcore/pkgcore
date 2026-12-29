@@ -13,7 +13,6 @@ from pkgcore.test.scripts.helpers import ArgParseMixin
 @register(
     typename="domain",
     types={"repo": "ref:repo"},
-    positional=["repo"],
     required=["repo"],
 )
 class FakeDomain:

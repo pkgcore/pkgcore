@@ -1217,7 +1217,6 @@ class TestRepoConfig:
                 "profiles_base": "str",
                 "syncer": "lazy_ref:syncer",
             },
-            positional=["location"],
             required=["location"],
         )
 
@@ -1265,6 +1264,5 @@ class TestSquashfsRepoConfig:
                 "sqfs_file": "str",
                 "syncer": "lazy_ref:syncer",
             },
-            positional=["sqfs_file", "location"],
             required=["sqfs_file", "location"],
         )

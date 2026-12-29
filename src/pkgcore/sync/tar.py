@@ -21,7 +21,6 @@ from .http import http_syncer
         "uri": "str",
         "usersync": "bool",
     },
-    positional=["basedir", "uri"],
     required=["basedir", "uri"],
 )
 class tar_syncer(http_syncer, base.ExternalSyncer):

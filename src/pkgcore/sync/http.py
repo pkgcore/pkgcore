@@ -22,7 +22,6 @@ from . import base
         "uri": "str",
         "usersync": "bool",
     },
-    positional=["basedir", "uri"],
     required=["basedir", "uri"],
 )
 class http_syncer(base.Syncer):

@@ -6,9 +6,7 @@ from pkgcore.config.configurables import register
 
 
 # A bunch of functions used from various tests below.
-@register(
-    typename="repo", types={"cache": "str"}, positional=["cache"], required=["cache"]
-)
+@register(typename="repo", types={"cache": "str"}, required=["cache"])
 def repo(cache):
     return cache
 
@@ -294,33 +292,6 @@ def test_raises():
     )
 
 
-def test_pargs():
-    @register(
-        typename="myrepo",
-        types={"notp": "str", "p": "str"},
-        positional=["p"],
-        required=["p"],
-    )
-    def myrepo(*args, **kwargs):
-        return args, kwargs
-
-    manager = central.ConfigManager(
-        [
-            {
-                "myrepo": basics.HardCodedConfigSection(
-                    {
-                        "class": myrepo,
-                        "p": "pos",
-                        "notp": "notpos",
-                    }
-                ),
-            }
-        ]
-    )
-
-    assert manager.objects.myrepo["myrepo"] == (("pos",), {"notp": "notpos"})
-
-
 def test_autoexec():
     @register(typename="configsection")
     def autoloader():
@@ -403,7 +374,6 @@ def test_reinstantiate_after_raise():
     @register(
         typename="myrepo",
         types={"thing": "ref:spork"},
-        positional=["thing"],
         required=["thing"],
     )
     def myrepo(thing):
@@ -591,7 +561,6 @@ def test_ref_is_cached():
     @register(
         typename="myspork",
         types={"target": "ref:myspork"},
-        positional=["target"],
         required=["target"],
     )
     def passthrough(target):

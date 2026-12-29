@@ -1,4 +1,4 @@
-"""Tooling for annotating configurable callables so it's usable by config."""
+"""Tooling for annotating python callables so they can be used by the config system."""
 
 __all__ = ("Definition", "register")
 
@@ -26,17 +26,15 @@ type_names = ("list", "str", "bool", "int")
 
 
 class Definition(Simple, GenericEquality):
-    """Declares how a callable is configured.
+    """Declares how a callable is invoked by the config subsystem.
 
-    Set as the callable's ``pkgcore_config_type`` attribute, directly or with
-    :func:`configurable`.  Anything not declared is introspected from the
-    callable's signature, unless ``authorative`` is set.
 
-    :ivar types: dict mapping argument names to type strings.
-    :ivar positional: arguments passed positionally.
-    :ivar required: arguments a section must set.
+    :ivar callable: the python object to invoke.  This must be able
+        to take all types values passed to it as keywords.
     :ivar typename: the type the object is available as, as in
         ``objects.<typename>``.  repo, for example.
+    :ivar types: dict mapping argument names to type strings.
+    :ivar required: arguments a section must set.
     :ivar doc: description of the type, overriding the callable's docstring.
     :ivar allow_unknowns: accept settings not in ``types``, as strings.  This is rarely used, it's
         relevant to things like env variables to pass.
@@ -51,7 +49,6 @@ class Definition(Simple, GenericEquality):
         "authorative",
         "callable",
         "doc",
-        "positional",
         "raw_class",
         "required",
         "requires_config",
@@ -71,7 +68,6 @@ class Definition(Simple, GenericEquality):
         invokable: typing.Callable,
         typename: str,
         types: Mapping[str, str] | None = {},
-        positional: tuple[str, ...] = (),
         required: tuple[str, ...] = (),
         doc: str | None = None,
         allow_unknowns: bool = False,
@@ -82,7 +78,6 @@ class Definition(Simple, GenericEquality):
         self.callable = invokable
         self.typename = typename
         self.types = types if types is not None else {}
-        self.positional = tuple(positional)
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
@@ -94,12 +89,6 @@ class Definition(Simple, GenericEquality):
             raise errors.TypeDefinitionError(
                 f"the following var(s) are not allowed in types: {', '.join(sorted(disallowed))}"
             )
-
-        for var in self.positional:
-            if var not in self.required and var != self.requires_config:
-                raise errors.TypeDefinitionError(
-                    f"{var!r} is in positionals but not in required"
-                )
 
     @classmethod
     def from_decorator[**P, T](

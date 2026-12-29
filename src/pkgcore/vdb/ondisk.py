@@ -30,7 +30,6 @@ from .contents import ContentsFile
         "location": "str",
         "repo_id": "str",
     },
-    positional=["location"],
     required=["location"],
 )
 class tree(prototype.tree):
@@ -236,7 +235,6 @@ class _WrappedInstalledPkg(pkg_base.wrapper):
         "repo_id": "str",
         "vdb": "str",
     },
-    positional=["vdb", "domain", "domain_settings"],
     required=["vdb", "domain", "domain_settings"],
 )
 class ConfiguredTree(wrapper.tree, tree):

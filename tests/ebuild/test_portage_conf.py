@@ -210,6 +210,5 @@ def test_SecurityUpgradesViaProfile():
         SecurityUpgradesViaProfile,
         typename="pkgset",
         types={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
-        positional=["ebuild_repo", "vdb", "profile"],
         required=["ebuild_repo", "vdb", "profile"],
     )

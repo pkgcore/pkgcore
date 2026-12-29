@@ -257,6 +257,5 @@ def test_parse_config_file(tmp_path):
         basics.parse_config_file,
         typename="configsection",
         types={"parser": "callable", "path": "str"},
-        positional=["path", "parser"],
         required=["path", "parser"],
     )

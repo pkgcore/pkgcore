@@ -268,7 +268,6 @@ class TestUnconfiguredTree:
                 "package_cache": "bool",
                 "repo_config": "ref:repo_config",
             },
-            positional=["location"],
             required=["location"],
         )
 
@@ -532,7 +531,6 @@ def test_tree():
             "eclass_cache": "ref:eclass_cache",
             "repo_config": "ref:repo_config",
         },
-        positional=["config", "repo_config"],
         required=["repo_config"],
         requires_config="config",
     )

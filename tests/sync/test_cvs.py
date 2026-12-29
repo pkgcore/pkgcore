@@ -65,6 +65,5 @@ class TestCVSSyncer:
                 "uri": "str",
                 "usersync": "bool",
             },
-            positional=["basedir", "raw_uri"],
             required=["basedir", "raw_uri"],
         )

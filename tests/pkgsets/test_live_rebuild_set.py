@@ -8,6 +8,5 @@ class TestEclassConsumerSet:
             EclassConsumerSet,
             typename="pkgset",
             types={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},
-            positional=["vdb", "repos", "eclasses"],
             required=["vdb", "repos", "eclasses"],
         )

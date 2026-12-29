@@ -64,7 +64,6 @@ class MissingBinary(SyncError):
         "uri": "str",
         "usersync": "bool",
     },
-    positional=["path", "uri"],
     required=["path", "uri"],
 )
 class Syncer:
@@ -279,7 +278,6 @@ def _load_syncers():
 @register(
     typename="syncer",
     types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
-    positional=["basedir", "uri"],
     required=["basedir", "uri"],
 )
 def GenericSyncer(basedir, uri, **kwargs):

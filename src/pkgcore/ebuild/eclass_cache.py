@@ -87,7 +87,6 @@ class base:
 @register(
     typename="eclass_cache",
     types={"location": "str", "path": "str"},
-    positional=["path"],
     required=["path"],
 )
 class cache(base):
@@ -118,7 +117,6 @@ class cache(base):
 @register(
     typename="eclass_cache",
     types={"caches": "refs:eclass_cache", "eclassdir": "str", "location": "str"},
-    positional=["caches"],
     required=["caches"],
 )
 class StackedCaches(base):

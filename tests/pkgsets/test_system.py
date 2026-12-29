@@ -8,6 +8,5 @@ class TestSystemSet:
             SystemSet,
             typename="pkgset",
             types={"profile": "ref:profile"},
-            positional=["profile"],
             required=["profile"],
         )

@@ -15,7 +15,6 @@ from . import base
         "uri": "str",
         "usersync": "bool",
     },
-    positional=["basedir", "raw_uri"],
     required=["basedir", "raw_uri"],
 )
 class cvs_syncer(base.VcsSyncer):

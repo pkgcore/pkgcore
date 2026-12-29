@@ -49,7 +49,6 @@ class TestInstalled:
             installed.Installed,
             typename="pkgset",
             types={"vdb": "refs:repo"},
-            positional=["vdb"],
             required=["vdb"],
         )
 
@@ -60,6 +59,5 @@ class TestVersionedInstalled:
             installed.VersionedInstalled,
             typename="pkgset",
             types={"vdb": "refs:repo"},
-            positional=["vdb"],
             required=["vdb"],
         )

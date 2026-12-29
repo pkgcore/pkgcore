@@ -26,7 +26,6 @@ from . import errors, fs_template
         "label": "str",
         "auxdbkeys": "list",
     },
-    positional=["location"],
     required=["location"],
 )
 class database(fs_template.FsBased):
@@ -164,7 +163,6 @@ class database(fs_template.FsBased):
 @register(
     typename="cache",
     types={"auxdbkeys": "list", "label": "str", "location": "str", "readonly": "bool"},
-    positional=["location"],
     required=["location"],
 )
 class md5_cache(database):

@@ -81,7 +81,6 @@ class TestEclassCache(TestBase):
             eclass_cache.cache,
             typename="eclass_cache",
             types={"location": "str", "path": "str"},
-            positional=["path"],
             required=["path"],
         )
 
@@ -112,6 +111,5 @@ class TestStackedCaches(TestEclassCache):
                 "eclassdir": "str",
                 "location": "str",
             },
-            positional=["caches"],
             required=["caches"],
         )

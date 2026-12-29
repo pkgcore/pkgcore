@@ -1854,7 +1854,6 @@ class TestOnDiskProfile(profile_mixin):
             profiles.OnDiskProfile,
             typename="profile",
             types={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
-            positional=["basepath", "profile"],
             required=["basepath", "profile"],
         )
 
@@ -1988,6 +1987,5 @@ class TestUserProfile:
                 "parent_profile": "str",
                 "user_path": "str",
             },
-            positional=["user_path", "parent_path", "parent_profile"],
             required=["user_path", "parent_path", "parent_profile"],
         )

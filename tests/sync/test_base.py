@@ -71,7 +71,6 @@ class TestSyncer:
                 "uri": "str",
                 "usersync": "bool",
             },
-            positional=["path", "uri"],
             required=["path", "uri"],
         )
 
@@ -193,6 +192,5 @@ class TestGenericSyncer:
             base.GenericSyncer,
             typename="syncer",
             types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
-            positional=["basedir", "uri"],
             required=["basedir", "uri"],
         )

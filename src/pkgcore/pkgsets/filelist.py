@@ -21,7 +21,6 @@ from ..package.errors import InvalidDependency
 @register(
     typename="pkgset",
     types={"gid": "int", "location": "str", "mode": "int"},
-    positional=["location"],
     required=["location"],
     requires_config="config",
 )

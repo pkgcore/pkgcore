@@ -35,7 +35,6 @@ class TestSqfsSyncer:
                 "uri": "str",
                 "usersync": "bool",
             },
-            positional=["basedir", "uri"],
             required=["basedir", "uri"],
         )
 

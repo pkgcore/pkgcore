@@ -10,7 +10,6 @@ from pkgcore.test.scripts.helpers import ArgParseMixin
 @register(
     typename="spork",
     types={"reff": "ref:spork"},
-    positional=["reff"],
     required=["reff"],
 )
 def spork(reff):

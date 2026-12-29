@@ -34,7 +34,6 @@ class MalformedCommand(errors.FetchError):
         "resume_command": "str",
         "userpriv": "bool",
     },
-    positional=["distdir", "command"],
     required=["distdir", "command"],
     allow_unknowns=True,
 )

@@ -67,7 +67,6 @@ def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
 @register(
     typename="domain",
     types={"binpkg": "refs:repo", "repos": "refs:repo", "vdb": "refs:repo"},
-    positional=["repos", "binpkg", "vdb"],
     required=["repos", "binpkg", "vdb"],
 )
 class FakeDomain:

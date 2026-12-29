@@ -25,6 +25,5 @@ class TestBinPkg:
             tree,
             typename="repo",
             types={"cache_version": "str", "location": "str", "repo_id": "str"},
-            positional=["location"],
             required=["location"],
         )

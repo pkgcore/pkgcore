@@ -142,7 +142,6 @@ class TestGlsaDirSet:
             glsa.GlsaDirSet,
             typename="pkgset",
             types={"src": "ref:repo"},
-            positional=["src"],
             required=["src"],
         )
 
@@ -153,6 +152,5 @@ class TestSecurityUpgrades:
             glsa.SecurityUpgrades,
             typename="pkgset",
             types={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
-            positional=["ebuild_repo", "vdb", "arch"],
             required=["ebuild_repo", "vdb", "arch"],
         )

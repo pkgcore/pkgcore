@@ -112,7 +112,6 @@ class TestFlatHash:
                 "location": "str",
                 "readonly": "bool",
             },
-            positional=["location"],
             required=["location"],
         )
 
@@ -128,7 +127,6 @@ class TestMd5Cache:
                 "location": "str",
                 "readonly": "bool",
             },
-            positional=["location"],
             required=["location"],
         )
 

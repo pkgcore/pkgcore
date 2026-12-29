@@ -818,7 +818,6 @@ class OverlayedProfiles(Profiles):
         "profiles_base": "str",
         "syncer": "lazy_ref:syncer",
     },
-    positional=["location"],
     required=["location"],
 )
 class RepoConfig(syncable.tree, immutable.Simple):
@@ -1217,7 +1216,6 @@ class RepoConfig(syncable.tree, immutable.Simple):
         "sqfs_file": "str",
         "syncer": "lazy_ref:syncer",
     },
-    positional=["sqfs_file", "location"],
     required=["sqfs_file", "location"],
 )
 class SquashfsRepoConfig(RepoConfig):

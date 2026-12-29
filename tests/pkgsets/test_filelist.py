@@ -110,9 +110,13 @@ class TestFileList:
         assert_config_type(
             filelist.FileList,
             typename="pkgset",
-            types={"gid": "int", "location": "str", "mode": "int"},
+            types={
+                "gid": "int",
+                "location": "str",
+                "mode": "int",
+                "config": "global_config",
+            },
             required=["location"],
-            requires_config="config",
         )
 
 
@@ -150,6 +154,10 @@ class TestWorldFile(TestFileList):
         assert_config_type(
             filelist.WorldFile,
             typename="pkgset",
-            types={"gid": "int", "location": "str", "mode": "int"},
-            requires_config="config",
+            types={
+                "gid": "int",
+                "location": "str",
+                "mode": "int",
+                "config": "global_config",
+            },
         )

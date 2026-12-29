@@ -36,8 +36,6 @@ class Definition(Simple, GenericEquality):
     :ivar allow_unknowns: accept settings not in ``types``, as strings.  This is rarely used, it's
         relevant to things like env variables to pass.
     :ivar authorative: the hint is complete; skip introspection.
-    :ivar requires_config: name of an argument that receives the config
-        manager instead of a setting.
     :ivar raw_class: instantiation returns the callable itself, uncalled.
     """
 
@@ -48,7 +46,6 @@ class Definition(Simple, GenericEquality):
         "doc",
         "raw_class",
         "required",
-        "requires_config",
         "typename",
         "types",
     )
@@ -64,6 +61,7 @@ class Definition(Simple, GenericEquality):
     type_primitives = (
         "bool",
         "callable",  # remove this; this comes from some hacks used with injecting glue sections.
+        "global_config",  # see central.py ; this should be encapsulated better.
         "int",
         "list",
         "str",
@@ -77,7 +75,6 @@ class Definition(Simple, GenericEquality):
         required: tuple[str, ...] = (),
         doc: str | None = None,
         allow_unknowns: bool = False,
-        requires_config: bool = False,
         raw_class: bool = False,
         authorative: bool = True,
     ):
@@ -87,7 +84,6 @@ class Definition(Simple, GenericEquality):
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
-        self.requires_config = requires_config
         self.raw_class = raw_class
         self.authorative = authorative
 
@@ -123,6 +119,10 @@ class Definition(Simple, GenericEquality):
             return invokable
 
         return inner
+
+    @property
+    def requires_global_config(self) -> bool:
+        return any(v == "global_config" for v in self.types.values())
 
 
 register = Definition.from_decorator

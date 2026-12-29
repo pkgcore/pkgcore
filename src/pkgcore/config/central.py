@@ -182,12 +182,11 @@ class CollapsedConfig:
                     final_val = final_val[0]
                 config[name] = final_val
 
-        if self.type.requires_config:
+        if self.type.requires_global_config:
             if self.manager is None:
                 raise RuntimeError(
-                    "configuration internal error; "
-                    "requires_config is enabled "
-                    "but we have no config manager to return "
+                    "configuration internal error; a section requires access to the config "
+                    "manager, but it is not accessible in this pathway."
                 )
             manager = self.manager()
             if manager is None:
@@ -196,8 +195,9 @@ class CollapsedConfig:
                     "client code error; manager requested, but the config "
                     "manager is no longer in memory"
                 )
-
-            config[self.type.requires_config] = manager
+            config.update(
+                (k, manager) for k, v in self.type.types.items() if v == "global_config"
+            )
 
         callable_obj = self.type.callable
         # return raw, uninstantiated class object if requested
@@ -524,11 +524,14 @@ class ConfigManager:
     def _render_config_stack(self, type_obj, config_stack) -> dict[str, typing.Any]:
         conf = {}
         for key in config_stack:
-            typename = type_obj.types.get(key)
-            if typename is None:
+            if (typename := type_obj.types.get(key)) is None:
                 if not type_obj.allow_unknowns:
                     raise errors.ConfigurationError(f"Type of {key!r} unknown")
                 typename = "str"
+
+            if typename == "global_config":
+                # This is handled by a later step- instantiation.
+                continue
 
             is_ref = typename.startswith("ref:")
             is_refs = typename.startswith("refs:")

@@ -20,9 +20,8 @@ from ..package.errors import InvalidDependency
 
 @register(
     typename="pkgset",
-    types={"gid": "int", "location": "str", "mode": "int"},
+    types={"gid": "int", "location": "str", "mode": "int", "config": "global_config"},
     required=["location"],
-    requires_config="config",
 )
 class FileList:
     error_on_subsets = True
@@ -110,8 +109,7 @@ class FileList:
 
 @register(
     typename="pkgset",
-    types={"gid": "int", "location": "str", "mode": "int"},
-    requires_config="config",
+    types={"gid": "int", "location": "str", "mode": "int", "config": "global_config"},
 )
 class WorldFile(FileList):
     """Set of packages contained in the world file."""

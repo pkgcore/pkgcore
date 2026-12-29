@@ -526,11 +526,10 @@ def test_tree():
         types={
             "allow_missing_manifests": "bool",
             "cache": "refs:cache",
-            "config": "str",
+            "config": "global_config",
             "default_mirrors": "list",
             "eclass_cache": "ref:eclass_cache",
             "repo_config": "ref:repo_config",
         },
         required=["repo_config"],
-        requires_config="config",
     )

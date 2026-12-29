@@ -334,3 +334,13 @@ def make_repo(tmp_path_factory):
         return EbuildRepo(path, **kwargs)
 
     return _make_repo
+
+
+@pytest.fixture
+def protect_configurables_registry():
+    """Use this whenever using configurables.registry in tests"""
+    from pkgcore.config.configurables import Registry
+
+    original = Registry._data.copy()
+    yield
+    object.__setattr__(Registry, "_data", original)

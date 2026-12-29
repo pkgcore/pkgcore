@@ -2,7 +2,6 @@ import pytest
 
 from pkgcore.config import basics, errors
 from pkgcore.config.configurables import register
-from pkgcore.ebuild.repository import UnconfiguredTree
 from pkgcore.scripts import pconfig
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
@@ -98,15 +97,16 @@ class DescribeClassTest(ArgParseMixin):
 class TestClasses(ArgParseMixin):
     _argparser = pconfig.classes
 
-    def test_classes(self):
+    def test_classes(self, protect_configurables_registry):
         sections = []
         for i in range(10):
 
-            @register("spork")
             def noop():
                 """noop"""
 
-            noop.__name__ = str(i)
+            noop.__qualname__ = noop.__name__ = str(i)
+            register("spork")(noop)
+
             sections.append(basics.HardCodedConfigSection({"class": noop}))
         self.assertOut(
             ["tests.scripts.test_pconfig.foon"],
@@ -298,10 +298,6 @@ class TestConfigurables(ArgParseMixin):
 
     def test_configurables(self):
         self.assertError("unrecognized arguments: bar", "foo", "bar")
-
-
-def test_all_configurables():
-    assert UnconfiguredTree in set(pconfig.all_configurables())
 
 
 class WeirdSection(basics.ConfigSection):

@@ -6,8 +6,6 @@ from functools import partial
 
 import snakeoil.formatters
 from snakeoil.errors import dump_error
-from snakeoil.klass import get_subclasses_of
-from snakeoil.python_namespaces import import_submodules_of
 
 from ..config import configurables, errors
 from ..ebuild import atom
@@ -266,23 +264,6 @@ def dump_main(options, out: snakeoil.formatters.PlainTextFormatter, _err):
         out.write("}")
 
 
-def all_configurables():
-    import_submodules_of(
-        __import__("pkgcore"), dont_import=["pkgcore.test"], ignore_import_failures=True
-    )
-    # note: just because we said "don't load pkgcore.test" doesn't mean it's not already in
-    # memory due to tests being ran.  Still filter.
-    for cls in get_subclasses_of(object):  # yep, walking the full class hierachy.
-        # TODO: rewrite this to the eventual snakeoil.registry
-        try:
-            _ = configurables.get_definition(cls)
-            yield cls
-        except errors.TypeDefinitionError:
-            # it's not a configurable.  This code exists until a full registry is
-            # added.
-            pass
-
-
 configurables_parser = subparsers.add_parser(
     "configurables",
     parents=shared_options,
@@ -301,18 +282,10 @@ configurables_parser.add_argument(
 @configurables_parser.bind_main_func
 def configurables_main(options, out: snakeoil.formatters.PlainTextFormatter, _err):
     """List registered configurables."""
-
-    # try and sort this beast.
-    def key_func(obj):
-        return "{}.{}".format(
-            getattr(obj, "__module__", ""), getattr(obj, "__name__", "")
-        )
-
-    for configurable in sorted(all_configurables(), key=key_func):
-        type_obj = configurables.get_definition(configurable)
+    for name, type_obj in sorted(configurables.Registry.items(), key=lambda x: x[0]):
         if options.typename is not None and type_obj.typename != options.typename:
             continue
-        out.write(out.bold, f"{configurable.__module__}.{configurable.__name__}")
+        out.write(out.bold, name)
         write_type(out, type_obj)
         out.write()
         out.write()

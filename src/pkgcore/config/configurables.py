@@ -2,11 +2,13 @@
 
 __all__ = ("Definition", "register")
 
+import importlib
 import typing
 from collections.abc import Mapping
 
 from snakeoil.klass import GenericEquality
 from snakeoil.klass.immutable import Simple
+from snakeoil.python_namespaces import import_submodules_of
 
 from pkgcore._internal import deprecated
 
@@ -115,6 +117,8 @@ class Definition(Simple, GenericEquality):
         def inner(invokable: T) -> T:
             o = cls(invokable, *args, **kwargs)
             invokable.pkgcore_config_hint = o  # pyright: ignore[reportAttributeAccessIssue]
+            s = f"{invokable.__module__}.{invokable.__qualname__}"
+            Registry.register(s, o)
             return invokable
 
         return inner
@@ -125,3 +129,57 @@ class Definition(Simple, GenericEquality):
 
 
 register = Definition.from_decorator
+
+
+class _Registry(Mapping[str, Definition]):
+    __slots__ = ("_authorative", "_data")
+
+    _data: dict[str, Definition]
+    _authorative: bool
+
+    registry_namespace = "pkgcore"
+    registry_ignore_namespace = ("pkgcore.test",)
+
+    def __init__(self) -> None:
+        self._data = {}
+        self._authorative = False
+
+    def register(self, name: str, thing: Definition) -> None:
+        if (existing := self._data.setdefault(name, thing)) is not thing:
+            raise errors.TypeDefinitionError(
+                f"a configurable is already registered for key {name!r}: {existing.callable}"
+            )
+
+    def __getitem__(self, key: str) -> Definition:
+        if (item := self._data.get(key)) is not None:
+            return item
+        self._load_all()
+        return self._data[key]
+
+    def _load_all(self) -> None:
+        if self._authorative:
+            return
+
+        mod = importlib.import_module(self.registry_namespace)
+
+        import_submodules_of(mod, dont_import=self.registry_ignore_namespace)
+        self._authorative = True
+
+    def __iter__(self) -> typing.Iterator[str]:
+        self._load_all()
+        return iter(self._data)
+
+    def __len__(self) -> int:
+        self._load_all()
+        return len(self._data)
+
+    def __contains__(self, key: object) -> bool:
+        if key in self._data:
+            return True
+        elif self._authorative:
+            return False
+        self._load_all()
+        return key in self._data
+
+
+Registry = _Registry()

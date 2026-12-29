@@ -6,7 +6,7 @@ from snakeoil.chksum import LazilyHashedPath
 
 from pkgcore.cache import errors, flat_hash
 from pkgcore.ebuild import repo_objs, repository
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 from . import test_base
 
@@ -103,7 +103,7 @@ class TestFlatHash:
             db[key] = d
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             flat_hash.database,
             typename="cache",
             args={
@@ -118,7 +118,7 @@ class TestFlatHash:
 
 class TestMd5Cache:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             flat_hash.md5_cache,
             typename="cache",
             args={

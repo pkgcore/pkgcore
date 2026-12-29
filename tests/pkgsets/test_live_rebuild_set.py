@@ -1,10 +1,10 @@
 from pkgcore.pkgsets.live_rebuild_set import EclassConsumerSet
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestEclassConsumerSet:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             EclassConsumerSet,
             typename="pkgset",
             args={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},

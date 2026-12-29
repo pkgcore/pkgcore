@@ -6,7 +6,7 @@ from snakeoil import data_source
 from snakeoil.chksum import LazilyHashedPath
 
 from pkgcore.ebuild import eclass_cache
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class FakeEclassCache(eclass_cache.base):
@@ -77,7 +77,7 @@ class TestEclassCache(TestBase):
         assert self.ec.get_eclass("foon-eclass") is None
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             eclass_cache.cache,
             typename="eclass_cache",
             args={"location": "str", "path": "str"},
@@ -103,7 +103,7 @@ class TestStackedCaches(TestEclassCache):
         (loc2 / "eclass1.eclass").touch()
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             eclass_cache.StackedCaches,
             typename="eclass_cache",
             args={

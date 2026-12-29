@@ -6,7 +6,7 @@ import pytest
 
 from pkgcore.sync import base
 from pkgcore.sync.tar import tar_syncer
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestTarSyncer:
@@ -43,7 +43,7 @@ class TestTarSyncer:
         assert syncer.sync()
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             tar_syncer,
             typename="syncer",
             args={

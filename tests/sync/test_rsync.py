@@ -7,7 +7,7 @@ import pytest
 
 from pkgcore.sync import base, rsync
 from pkgcore.sync.tar import tar_syncer
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 def fake_ips(num):
@@ -89,7 +89,7 @@ class TestRsyncSyncer:
         run.assert_not_called()
 
     def test_config_api(self, run, getaddrinfo):
-        assert_config_type(
+        assert_config_def(
             rsync.rsync_syncer,
             typename="syncer",
             args={
@@ -113,7 +113,7 @@ class TestRsyncTimestampSyncer(TestRsyncSyncer):
     _syncer_class = rsync.rsync_timestamp_syncer
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             rsync.rsync_timestamp_syncer,
             typename="syncer",
             args={

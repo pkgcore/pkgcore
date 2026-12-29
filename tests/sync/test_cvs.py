@@ -3,7 +3,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, cvs
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestCVSSyncer:
@@ -54,7 +54,7 @@ class TestCVSSyncer:
                 assert o.env["CVS_RSH"] == "/bin/sh"
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             cvs.cvs_syncer,
             typename="syncer",
             args={

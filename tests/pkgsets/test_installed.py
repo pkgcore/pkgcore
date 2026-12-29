@@ -1,6 +1,6 @@
 from pkgcore.pkgsets import installed
 from pkgcore.repository.util import SimpleTree
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class FakePkg:
@@ -45,7 +45,7 @@ class TestInstalled:
         }
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             installed.Installed,
             typename="pkgset",
             args={"vdb": "refs:repo"},
@@ -55,7 +55,7 @@ class TestInstalled:
 
 class TestVersionedInstalled:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             installed.VersionedInstalled,
             typename="pkgset",
             args={"vdb": "refs:repo"},

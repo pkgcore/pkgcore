@@ -7,7 +7,7 @@ from pkgcore import os_data
 from pkgcore.config import errors
 from pkgcore.ebuild.atom import atom
 from pkgcore.pkgsets import filelist
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestFileList:
@@ -107,7 +107,7 @@ class TestFileList:
             sorted(a)
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             filelist.FileList,
             typename="pkgset",
             args={
@@ -151,7 +151,7 @@ class TestWorldFile(TestFileList):
         assert "set item 'world'" in caplog.text
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             filelist.WorldFile,
             typename="pkgset",
             args={

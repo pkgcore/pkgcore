@@ -7,7 +7,7 @@ from pkgcore.ebuild import profiles
 from pkgcore.ebuild.atom import atom
 from pkgcore.fs.livefs import iter_scan
 from pkgcore.restrictions import packages
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 from pkgcore.test.misc import FakePkg
 
 from .test_profiles import profile_mixin
@@ -275,7 +275,7 @@ class TestDomain:
         )
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             domain_mod.domain,
             typename="domain",
             args={

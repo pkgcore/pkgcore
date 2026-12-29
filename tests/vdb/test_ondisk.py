@@ -1,10 +1,10 @@
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 from pkgcore.vdb.ondisk import ConfiguredTree, tree
 
 
 class Test_tree:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             tree,
             typename="repo",
             args={
@@ -19,7 +19,7 @@ class Test_tree:
 
 class TestConfiguredTree:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             ConfiguredTree,
             typename="repo",
             args={

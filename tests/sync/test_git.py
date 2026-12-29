@@ -4,7 +4,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, git
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestGitSyncer:
@@ -50,7 +50,7 @@ class TestGitSyncer:
         assert run.call_args[1]["cwd"] == syncer.basedir
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             git.git_syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},

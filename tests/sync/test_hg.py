@@ -4,7 +4,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, hg
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestHgSyncer:
@@ -50,7 +50,7 @@ class TestHgSyncer:
         assert run.call_args[1]["cwd"] == syncer.basedir
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             hg.hg_syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},

@@ -2,7 +2,7 @@ import pytest
 
 from pkgcore.config import basics, central, configurables, errors
 from pkgcore.config.configurables import register
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 def passthrough(*args, **kwargs):
@@ -253,7 +253,7 @@ def test_parse_config_file(tmp_path):
 
     assert "foon" == basics.parse_config_file(fp, parser)
 
-    assert_config_type(
+    assert_config_def(
         basics.parse_config_file,
         typename="configsection",
         args={"parser": "callable", "path": "str"},

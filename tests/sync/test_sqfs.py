@@ -4,7 +4,7 @@ import pytest
 
 from pkgcore.sync import base
 from pkgcore.sync.sqfs import sqfs_syncer
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestSqfsSyncer:
@@ -25,7 +25,7 @@ class TestSqfsSyncer:
         assert o.uri == "https://repo.lzo.sqfs"
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             sqfs_syncer,
             typename="syncer",
             args={

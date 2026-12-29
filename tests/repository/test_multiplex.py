@@ -4,7 +4,7 @@ from functools import partial
 from pkgcore.repository.multiplex import tree
 from pkgcore.repository.util import SimpleTree
 from pkgcore.restrictions import packages, values
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 rev_sorted = partial(sorted, reverse=True)
 
@@ -63,4 +63,4 @@ class TestMultiplex:
         ] == rev_sorted(self.tree1_list + self.tree2_list)
 
     def test_config_api(self):
-        assert_config_type(tree, typename="repo", args={"repos": "refs:repo"})
+        assert_config_def(tree, typename="repo", args={"repos": "refs:repo"})

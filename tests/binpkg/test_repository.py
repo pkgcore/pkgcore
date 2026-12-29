@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from pkgcore.binpkg.repository import BinPkg, force_unpacking, tree
 from pkgcore.merge import engine
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestBinPkg:
@@ -21,7 +21,7 @@ class TestBinPkg:
         assert len(registered) == 1
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             tree,
             typename="repo",
             args={"cache_version": "str", "location": "str", "repo_id": "str"},

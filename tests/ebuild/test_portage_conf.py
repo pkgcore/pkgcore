@@ -11,7 +11,7 @@ from pkgcore import const
 from pkgcore import exceptions as base_errors
 from pkgcore.config import errors as config_errors
 from pkgcore.ebuild.portage_conf import PortageConfig, SecurityUpgradesViaProfile
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 load_make_conf = PortageConfig.load_make_conf
 load_repos_conf = PortageConfig.parse_repos_conf_path
@@ -206,7 +206,7 @@ class TestReposConf:
 
 
 def test_SecurityUpgradesViaProfile():
-    assert_config_type(
+    assert_config_def(
         SecurityUpgradesViaProfile,
         typename="pkgset",
         args={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},

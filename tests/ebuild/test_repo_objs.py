@@ -10,7 +10,7 @@ from snakeoil.mappings import ImmutableDict
 from pkgcore.config import basics, central
 from pkgcore.ebuild import atom, repo_objs
 from pkgcore.repository import errors as repo_errors
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestMetadataXml:
@@ -1208,7 +1208,7 @@ class TestRepoConfig:
         assert repo_config.updates == expected_updates
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             repo_objs.RepoConfig,
             typename="repo_config",
             args={
@@ -1255,7 +1255,7 @@ class TestProfiles:
 
 class TestSquashfsRepoConfig:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             repo_objs.SquashfsRepoConfig,
             typename="repo_config",
             args={

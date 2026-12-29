@@ -13,7 +13,7 @@ from pkgcore.ebuild.atom import atom
 from pkgcore.ebuild.cpv import CPV
 from pkgcore.ebuild.misc import chunked_data
 from pkgcore.restrictions import packages
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 atrue = packages.AlwaysTrue
 
@@ -1850,7 +1850,7 @@ class TestOnDiskProfile(profile_mixin):
         assert normpath(p.profile) == normpath(str(base / "1"))
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             profiles.OnDiskProfile,
             typename="profile",
             args={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
@@ -1978,7 +1978,7 @@ def test_repo_parent_outside_a_repo(tmp_path, monkeypatch, caplog):
 
 class TestUserProfile:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             profiles.UserProfile,
             typename="profile",
             args={

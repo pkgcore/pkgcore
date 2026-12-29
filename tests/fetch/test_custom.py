@@ -5,7 +5,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.fetch import custom, errors, fetchable
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 @pytest.fixture
@@ -153,7 +153,7 @@ class TestFetch:
         assert len(calls) == attempts
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             custom.fetcher,
             typename="fetcher",
             args={

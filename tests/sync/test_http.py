@@ -1,10 +1,10 @@
 from pkgcore.sync.http import http_syncer
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class Test_http_syncer:
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             http_syncer,
             typename="syncer",
             args={

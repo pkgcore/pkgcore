@@ -12,7 +12,7 @@ from pkgcore.ebuild.atom import atom
 from pkgcore.package.errors import MetadataException
 from pkgcore.repository import errors
 from pkgcore.restrictions import packages
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestUnconfiguredTree:
@@ -255,7 +255,7 @@ class TestUnconfiguredTree:
         assert "line 4: parsing error:" in caplog.text
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             repository.UnconfiguredTree,
             typename="repo",
             args={
@@ -520,7 +520,7 @@ def test_regen_after_failed_eclass_preload(repo, tmp_path):
 
 
 def test_tree():
-    assert_config_type(
+    assert_config_def(
         repository.tree,
         typename="repo",
         args={

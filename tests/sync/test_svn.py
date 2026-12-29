@@ -3,7 +3,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, svn
-from pkgcore.test.config import assert_config_type
+from pkgcore.test.config import assert_config_def
 
 
 class TestSVNSyncer:
@@ -28,7 +28,7 @@ class TestSVNSyncer:
             assert o.uri == "http://dar"
 
     def test_config_api(self):
-        assert_config_type(
+        assert_config_def(
             svn.svn_syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},

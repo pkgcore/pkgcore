@@ -35,14 +35,12 @@ class Definition(Simple, GenericEquality):
     :ivar doc: description of the type, overriding the callable's docstring.
     :ivar allow_unknowns: accept settings not in ``types``, as strings.  This is rarely used, it's
         relevant to things like env variables to pass.
-    :ivar raw_class: instantiation returns the callable itself, uncalled.
     """
 
     __slots__ = (
         "allow_unknowns",
         "callable",
         "doc",
-        "raw_class",
         "required",
         "typename",
         "types",
@@ -70,10 +68,9 @@ class Definition(Simple, GenericEquality):
         invokable: typing.Callable,
         typename: str,
         types: Mapping[str, str] | None = {},
-        required: tuple[str, ...] = (),
+        required: typing.Sequence[str] = (),
         doc: str | None = None,
         allow_unknowns: bool = False,
-        raw_class: bool = False,
     ):
         self.callable = invokable
         self.typename = typename
@@ -81,7 +78,6 @@ class Definition(Simple, GenericEquality):
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
-        self.raw_class = raw_class
 
         if disallowed := set(self.types).intersection(("class", "inherit", "default")):
             raise errors.TypeDefinitionError(

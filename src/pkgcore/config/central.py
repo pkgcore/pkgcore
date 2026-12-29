@@ -200,9 +200,6 @@ class CollapsedConfig:
             )
 
         callable_obj = self.type.callable
-        # return raw, uninstantiated class object if requested
-        if self.type.raw_class:
-            return callable_obj
 
         # Python is basically the worst language ever:
         # TypeError: repo() argument after ** must be a dictionary

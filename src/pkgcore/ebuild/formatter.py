@@ -20,7 +20,7 @@ from snakeoil.osutils import sizeof_fmt
 from snakeoil.sequences import iflatten_instance
 from snakeoil.strings import pluralism
 
-from ..config.configurables import register
+from ..config import configurables
 from ..log import logger
 
 
@@ -89,7 +89,19 @@ class use_expand_filter:
         return frozenset(usel), ue_dict
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+def register_configurable[T](invokable: T) -> T:
+    # pmerge formatters are special in that they don't need
+    # instantiation by the config subsystem- they're more of a
+    # implementation registry, rather than config.
+    # Regardless, this register exists to inject a noop in
+    # that addersses that.
+    configurables.register(typename="pmerge_formatter")(invokable)
+    d = configurables.get_definition(invokable)
+    object.__setattr__(d, "callable", lambda: invokable)
+    return invokable
+
+
+@register_configurable
 class Formatter:
     """Base Formatter class: All formatters should be subclasses of this."""
 
@@ -107,7 +119,7 @@ class Formatter:
         """Called at the end, normally for summary information"""
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+@register_configurable
 class BasicFormatter(Formatter):
     """A basic formatter, intended for scripts"""
 
@@ -115,7 +127,7 @@ class BasicFormatter(Formatter):
         self.out.write(op.pkg.key)
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+@register_configurable
 class VerboseFormatter(Formatter):
     """Formatter with output forced into verbose mode."""
 
@@ -124,7 +136,7 @@ class VerboseFormatter(Formatter):
         super().__init__(**kwargs)
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+@register_configurable
 class PkgcoreFormatter(Formatter):
     """The original pkgcore output"""
 
@@ -140,7 +152,7 @@ class PkgcoreFormatter(Formatter):
             self.out.write(f"{op.desc.ljust(7)} {p}")
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+@register_configurable
 class CountingFormatter(Formatter):
     """Subclass for formatters that count packages"""
 
@@ -192,7 +204,7 @@ class CountingFormatter(Formatter):
             self.out.write()
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+@register_configurable
 class PortageFormatter(CountingFormatter):
     """Formatter designed to resemble portage output."""
 
@@ -546,6 +558,6 @@ class PortageFormatter(CountingFormatter):
                         )
 
 
-@register(typename="pmerge_formatter", raw_class=True)
+@register_configurable
 class PortageVerboseFormatter(VerboseFormatter, PortageFormatter):
     """Formatter designed to resemble portage output in verbose mode."""

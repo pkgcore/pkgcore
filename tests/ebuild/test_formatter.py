@@ -147,7 +147,7 @@ class TestBasicFormatter(BaseFormatterTest):
         self.assertOut("app-arch/bzip2")
 
     def test_config_api(self):
-        assert_config_type(BasicFormatter, typename="pmerge_formatter", raw_class=True)
+        assert_config_type(BasicFormatter, typename="pmerge_formatter")
 
 
 class TestPkgcoreFormatter(BaseFormatterTest):
@@ -194,9 +194,7 @@ class TestPkgcoreFormatter(BaseFormatterTest):
         self.assertOut("replace dev-util/diffball-1.1, dev-util/diffball-1.2::gentoo")
 
     def test_config_api(self):
-        assert_config_type(
-            PkgcoreFormatter, typename="pmerge_formatter", raw_class=True
-        )
+        assert_config_type(PkgcoreFormatter, typename="pmerge_formatter")
 
 
 class CountingFormatterTest(BaseFormatterTest):
@@ -1172,9 +1170,7 @@ class TestPortageFormatter(BaseFormatterTest):
         )
 
     def test_config_api(self):
-        assert_config_type(
-            PortageFormatter, typename="pmerge_formatter", raw_class=True
-        )
+        assert_config_type(PortageFormatter, typename="pmerge_formatter")
 
 
 class TestPortageVerboseFormatter(TestPortageFormatter):
@@ -1761,9 +1757,7 @@ class TestPortageVerboseFormatter(TestPortageFormatter):
         self.assertOut("\nTotal: 2 packages (2 new)\n\n", suffix=[""])
 
     def test_config_api(self):
-        assert_config_type(
-            PortageVerboseFormatter, typename="pmerge_formatter", raw_class=True
-        )
+        assert_config_type(PortageVerboseFormatter, typename="pmerge_formatter")
 
 
 class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
@@ -1837,18 +1831,14 @@ class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
 
 class TestFormatter:
     def test_config_api(self):
-        assert_config_type(Formatter, typename="pmerge_formatter", raw_class=True)
+        assert_config_type(Formatter, typename="pmerge_formatter")
 
 
 class TestCountingFormatter:
     def test_config_api(self):
-        assert_config_type(
-            CountingFormatter, typename="pmerge_formatter", raw_class=True
-        )
+        assert_config_type(CountingFormatter, typename="pmerge_formatter")
 
 
 class TestVerboseFormatter:
     def test_config_api(self):
-        assert_config_type(
-            VerboseFormatter, typename="pmerge_formatter", raw_class=True
-        )
+        assert_config_type(VerboseFormatter, typename="pmerge_formatter")

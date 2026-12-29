@@ -180,7 +180,7 @@ def describe_class_main(
 
 
 def write_type(out, type_obj):
-    out.write(f"typename is {type_obj.name}")
+    out.write(f"typename is {type_obj.typename}")
     if type_obj.doc:
         for line in type_obj.doc.split("\n"):
             out.write(line.strip(), wrap=True)

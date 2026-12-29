@@ -46,3 +46,7 @@ class TestDefinition:
         d = configurables.get_definition(f)
         assert d.typename == "blah"
         assert d.types == {"x": "bool"}
+
+    def test_required(self):
+        with pytest.raises(errors.TypeDefinitionError):
+            configurables.Definition(lambda: None, "blah", types={}, required=("x",))

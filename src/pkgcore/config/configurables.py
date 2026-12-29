@@ -91,6 +91,12 @@ class Definition(Simple, GenericEquality):
             raise errors.TypeDefinitionError(
                 f"the following var(s) are not allowed in types: {', '.join(sorted(disallowed))}"
             )
+
+        if missing := set(self.required).difference(self.types):
+            raise errors.TypeDefinitionError(
+                f"required specifies args {', '.join(sorted(missing))} which are not defined in types"
+            )
+
         for k, v in self.types.items():
             if v in self.type_primitives:
                 continue

@@ -40,6 +40,7 @@ class Definition(Simple, GenericEquality):
     """
 
     __slots__ = (
+        "_name",
         "allow_unknowns",
         "args",
         "callable",
@@ -70,6 +71,7 @@ class Definition(Simple, GenericEquality):
         self,
         callable: typing.Callable,
         typename: str,
+        name: str | None = None,
         args: Mapping[str, str] | None = {},
         required: typing.Sequence[str] = (),
         doc: str | None = None,
@@ -81,6 +83,17 @@ class Definition(Simple, GenericEquality):
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
+        self._name = name
+
+        if not typename.isidentifier():
+            raise errors.TypeDefinitionError(
+                f"typeame must be a valid python identifier: {typename!r}"
+            )
+
+        if name is not None and not name.isidentifier():
+            raise errors.TypeDefinitionError(
+                f"name must be a valid python identifier: {name!r}"
+            )
 
         if disallowed := set(self.args).intersection(("class", "inherit", "default")):
             raise errors.TypeDefinitionError(
@@ -93,16 +106,21 @@ class Definition(Simple, GenericEquality):
             )
 
         for k, v in self.args.items():
+            if not k.isidentifier():
+                raise errors.TypeDefinitionError(
+                    f"arg {k!r} must be a valid python keyword: {v!r}"
+                )
+
             if v in self.type_primitives:
                 continue
             l = v.split(":")
             if l[0] not in ("ref", "refs", "lazy_ref", "lazy_refs"):
                 raise errors.TypeDefinitionError(
-                    f"types var {k!r} has an unsupported value type: {v!r}; supported is {self.type_primitives!r}, or using refs"
+                    f"arg {k!r} has an unsupported value type: {v!r}; supported is {self.type_primitives!r}, or using refs"
                 )
             elif len(l) != 2 or not l[1]:
                 raise errors.TypeDefinitionError(
-                    f"type {k!r} reference must in the form of `ref:<type>`: {v!r}"
+                    f"arg {k!r} reference must in the form of `ref:<type>`: {v!r}"
                 )
 
     @classmethod
@@ -117,8 +135,7 @@ class Definition(Simple, GenericEquality):
         def inner(invokable: T) -> T:
             o = cls(invokable, *args, **kwargs)
             invokable.pkgcore_config_hint = o  # pyright: ignore[reportAttributeAccessIssue]
-            s = f"{invokable.__module__}.{invokable.__qualname__}"
-            Registry.register(s, o)
+            Registry.register(o)  # type: ignore
             return invokable
 
         return inner
@@ -126,6 +143,16 @@ class Definition(Simple, GenericEquality):
     @property
     def requires_global_config(self) -> bool:
         return any(v == "global_config" for v in self.args.values())
+
+    @property
+    def name(self) -> str:
+        if self._name is not None:
+            return f"{self.typename}::{self._name}"
+        return self.python_fqdn
+
+    @property
+    def python_fqdn(self) -> str:
+        return f"{self.callable.__module__}.{self.callable.__name__}"
 
 
 register = Definition.from_decorator
@@ -144,7 +171,8 @@ class _Registry(Mapping[str, Definition]):
         self._data = {}
         self._authorative = False
 
-    def register(self, name: str, thing: Definition) -> None:
+    def register(self, thing: Definition) -> None:
+        name = thing.name
         if (existing := self._data.setdefault(name, thing)) is not thing:
             raise errors.TypeDefinitionError(
                 f"a configurable is already registered for key {name!r}: {existing.callable}"

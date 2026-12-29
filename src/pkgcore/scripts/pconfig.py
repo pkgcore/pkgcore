@@ -282,10 +282,13 @@ configurables_parser.add_argument(
 @configurables_parser.bind_main_func
 def configurables_main(options, out: snakeoil.formatters.PlainTextFormatter, _err):
     """List registered configurables."""
-    for name, type_obj in sorted(configurables.Registry.items(), key=lambda x: x[0]):
+    for _name, type_obj in sorted(configurables.Registry.items(), key=lambda x: x[0]):
         if options.typename is not None and type_obj.typename != options.typename:
             continue
+        name = type_obj.name
         out.write(out.bold, name)
+        if (fqdn := type_obj.python_fqdn) != name:
+            out.write(out.bold, "python fqdn:", fqdn)
         write_type(out, type_obj)
         out.write()
         out.write()

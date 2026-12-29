@@ -34,6 +34,16 @@ class TestDefinition:
                 # bare `ref:` for example
                 configurables.Definition(f, "blah", args={"x": f"{s}:x:"})
 
+    @pytest.mark.parametrize("name", ("x/", "1s", "x.y", "x#", ""))
+    def test_arg_name_validation(self, name):
+        with pytest.raises(errors.TypeDefinitionError):
+            configurables.Definition(lambda: None, "test", "test", {name: "str"})
+
+    @pytest.mark.parametrize("typename", ("x/", "1s", "x.y", "x#", ""))
+    def test_typename_validation(self, typename):
+        with pytest.raises(errors.TypeDefinitionError):
+            configurables.Definition(lambda: None, typename, name="asdf")
+
     @pytest.mark.parametrize(
         "register_func",
         (configurables.Definition.from_decorator, configurables.register),
@@ -53,56 +63,64 @@ class TestDefinition:
 
 
 class TestRegistry:
-    entry1 = configurables.Definition(lambda: None, "entry1")
-    entry2 = configurables.Definition(lambda: None, "entry2")
-    entry3 = configurables.Definition(lambda: None, "entry3")
+    entry1 = configurables.Definition(lambda: None, "test", name="entry1")
+    entry2 = configurables.Definition(lambda: None, "test", name="entry2")
+    entry3 = configurables.Definition(lambda: None, "test", name="entry3")
 
     @pytest.fixture
     def registry(self, monkeypatch):
         registry = configurables._Registry()
-        registry.register("entry1", self.entry1)
+        registry.register(self.entry1)
         monkeypatch.setattr(
             configurables,
             "import_submodules_of",
-            lambda *args, **kwargs: registry.register("entry2", self.entry2),
+            lambda *args, **kwargs: registry.register(self.entry2),
         )
         return registry
 
     def test_basics(self, registry):
         # known keys don't need the load; unknown ones do.
-        assert "entry1" in registry
+        assert "test::entry1" in registry
         assert not registry._authorative
         # entry2 being unknown....
-        assert "entry2" in registry
+        assert "test::entry2" in registry
         assert registry._authorative
 
-        assert registry["entry2"] is self.entry2
-        assert set(registry) == {"entry1", "entry2"}
+        assert registry["test::entry2"] is self.entry2
+        assert set(registry) == {"test::entry1", "test::entry2"}
         assert len(registry) == 2
         with pytest.raises(TypeError):
-            del registry["entry1"]
+            del registry["test::entry1"]
 
     def test_register(self, registry):
         # we're registering something that wouldn't be autoloaded.
         assert not registry._authorative
-        registry.register("entry3", self.entry3)
+        registry.register(self.entry3)
         assert not registry._authorative
-        assert registry["entry3"] is self.entry3
+        assert registry["test::entry3"] is self.entry3
         assert not registry._authorative
 
+        # verify registry ignores if an exact item is registered.
+        registry.register(self.entry1)
+        assert registry["test::entry1"] is self.entry1
+
     def test_register_conflict(self, registry):
-        with pytest.raises(errors.TypeDefinitionError, match="'entry1'"):
-            registry.register("entry1", self.entry2)
-        assert registry["entry1"] is self.entry1
+        override = configurables.Definition(lambda: None, "test", name="entry1")
+        with pytest.raises(errors.TypeDefinitionError, match="'test::entry1'"):
+            registry.register(override)
+        assert registry["test::entry1"] is self.entry1
 
     def test_load_all(self, monkeypatch):
         registry = configurables._Registry()
 
         def fake_import(*args, **kwargs):
-            registry.register("entry1", self.entry1)
-            registry.register("entry2", self.entry2)
+            registry.register(self.entry1)
+            registry.register(self.entry2)
 
         monkeypatch.setattr(configurables, "import_submodules_of", fake_import)
         registry._load_all()
-        assert dict(registry.items()) == {"entry1": self.entry1, "entry2": self.entry2}
+        assert dict(registry.items()) == {
+            "test::entry1": self.entry1,
+            "test::entry2": self.entry2,
+        }
         assert registry._authorative

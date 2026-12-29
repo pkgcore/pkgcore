@@ -1,7 +1,6 @@
 import pytest
 
 from pkgcore.config import basics, central, configurables, errors
-from pkgcore.config.configurables import register
 from pkgcore.test.config import assert_config_def
 
 
@@ -96,13 +95,9 @@ class TestConvertString:
             basics.convert_string(None, source["bool"], "frob")
 
     def test_section_ref(self):
-        @register("spoon")
-        def spoon():
-            """Noop."""
+        d = configurables.Definition(lambda: None, "spoon")
 
-        target_config = central.CollapsedConfig(
-            configurables.get_definition(spoon), {}, None
-        )
+        target_config = central.CollapsedConfig(d, {}, None)
 
         class TestCentral:
             def collapse_named_section(self, section):
@@ -119,12 +114,9 @@ class TestConvertString:
             basics.convert_string(TestCentral(), "missing", "ref:spoon").instantiate()
 
     def test_section_refs(self):
-        @register("spoon")
-        def spoon():
-            """Noop."""
-
-        config1 = central.CollapsedConfig(configurables.get_definition(spoon), {}, None)
-        config2 = central.CollapsedConfig(configurables.get_definition(spoon), {}, None)
+        d = configurables.Definition(lambda: None, "spoon")
+        config1 = central.CollapsedConfig(d, {}, None)
+        config2 = central.CollapsedConfig(d, {}, None)
 
         class TestCentral:
             def collapse_named_section(self, section):

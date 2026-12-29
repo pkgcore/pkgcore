@@ -4,6 +4,10 @@ from snakeoil.errors import walk_exception_chain
 from pkgcore.config import basics, central, errors
 from pkgcore.config.configurables import register
 
+# enough things register on the fly for tests, just protect the register for every
+# test.
+pytestmark = pytest.mark.usefixtures("protect_configurables_registry")
+
 
 # A bunch of functions used from various tests below.
 @register("repo", args={"cache": "str"}, required=["cache"])

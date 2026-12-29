@@ -821,7 +821,7 @@ class OverlayedProfiles(Profiles):
     positional=["location"],
     required=["location"],
 )
-class RepoConfig(syncable.tree, immutable.Strict):
+class RepoConfig(syncable.tree, immutable.Simple):
     """Configuration data for an ebuild repository."""
 
     layout_offset = "metadata/layout.conf"
@@ -842,10 +842,10 @@ class RepoConfig(syncable.tree, immutable.Strict):
         self, location, config_name=None, syncer=None, profiles_base="profiles"
     ):
         super().__init__(syncer)
-        object.__setattr__(self, "config_name", config_name)
-        object.__setattr__(self, "external", (config_name is None))
-        object.__setattr__(self, "location", location)
-        object.__setattr__(self, "profiles_base", pjoin(location, profiles_base))
+        self.config_name = config_name
+        self.external = config_name is None
+        self.location = location
+        self.profiles_base = pjoin(location, profiles_base)
 
         try:
             self._parse_config()
@@ -855,6 +855,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
         if not self.eapi.supported:
             raise repo_errors.UnsupportedRepo(self)
 
+    @immutable.Simple.__allow_mutation_wrapper__
     def _parse_config(self):
         """Load data from the repo's metadata/layout.conf file."""
         path = pjoin(self.location, self.layout_offset)
@@ -866,8 +867,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
             ignore_errors=True,
         )
 
-        sf = object.__setattr__
-        sf(self, "repo_name", data.get("repo-name", None))
+        self.repo_name = data.get("repo-name", None)
 
         hashes = data.get("manifest-hashes", "").lower().split()
         if hashes:
@@ -893,7 +893,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
             "required_hashes": required_hashes,
         }
 
-        sf(self, "manifests", _immutable_attr_dict(d))
+        self.manifests = _immutable_attr_dict(d)
         masters = data.get("masters")
         _missing_masters = False
         if masters is None:
@@ -907,51 +907,33 @@ class RepoConfig(syncable.tree, immutable.Strict):
             masters = ()
         else:
             masters = tuple(unique_stable(masters.split()))
-        sf(self, "_missing_masters", _missing_masters)
-        sf(self, "masters", masters)
+        self._missing_masters = _missing_masters
+        self.masters = masters
         aliases = data.get("aliases", "").split() + [
             self.config_name,
             self.repo_name,
             self.pms_repo_name,
             self.location,
         ]
-        sf(self, "aliases", tuple(filter(None, unique_stable(aliases))))
-        sf(
-            self,
-            "eapis_deprecated",
-            tuple(unique_stable(data.get("eapis-deprecated", "").split())),
+        self.aliases = tuple(filter(None, unique_stable(aliases)))
+        self.eapis_deprecated = tuple(
+            unique_stable(data.get("eapis-deprecated", "").split())
         )
-        sf(
-            self,
-            "eapis_banned",
-            tuple(unique_stable(data.get("eapis-banned", "").split())),
+        self.eapis_banned = tuple(unique_stable(data.get("eapis-banned", "").split()))
+        self.eapis_testing = tuple(unique_stable(data.get("eapis-testing", "").split()))
+        self.profile_eapis_deprecated = tuple(
+            unique_stable(data.get("profile-eapis-deprecated", "").split())
         )
-        sf(
-            self,
-            "eapis_testing",
-            tuple(unique_stable(data.get("eapis-testing", "").split())),
+        self.profile_eapis_banned = tuple(
+            unique_stable(data.get("profile-eapis-banned", "").split())
         )
-        sf(
-            self,
-            "profile_eapis_deprecated",
-            tuple(unique_stable(data.get("profile-eapis-deprecated", "").split())),
+        self.properties_allowed = tuple(
+            unique_stable(data.get("properties-allowed", "").split())
         )
-        sf(
-            self,
-            "profile_eapis_banned",
-            tuple(unique_stable(data.get("profile-eapis-banned", "").split())),
+        self.restrict_allowed = tuple(
+            unique_stable(data.get("restrict-allowed", "").split())
         )
-        sf(
-            self,
-            "properties_allowed",
-            tuple(unique_stable(data.get("properties-allowed", "").split())),
-        )
-        sf(
-            self,
-            "restrict_allowed",
-            tuple(unique_stable(data.get("restrict-allowed", "").split())),
-        )
-        sf(self, "sign_commits", data.get("sign-commits", "false").lower() == "true")
+        self.sign_commits = data.get("sign-commits", "false").lower() == "true"
 
         v = set(data.get("cache-formats", "md5-dict").lower().split())
         if not v:
@@ -962,7 +944,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
             if not v:
                 logger.warning("unknown cache format: falling back to md5-dict format")
                 v = ["md5-dict"]
-        sf(self, "cache_format", next(iter(v)))
+        self.cache_format = next(iter(v))
 
         profile_formats = set(data.get("profile-formats", "pms").lower().split())
         if not profile_formats:
@@ -983,7 +965,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
             profile_formats.difference_update(unknown)
             if not profile_formats:
                 profile_formats.add("pms")
-        sf(self, "profile_formats", profile_formats)
+        self.profile_formats = profile_formats
 
         default_eapi = data.get("profile_eapi_when_unspecified")
         if default_eapi is not None:
@@ -1002,7 +984,7 @@ class RepoConfig(syncable.tree, immutable.Strict):
                 default_eapi = None
             else:
                 default_eapi = get_eapi(default_eapi)
-        sf(self, "profile_eapi_when_unspecified", default_eapi)
+        self.profile_eapi_when_unspecified = default_eapi
 
     @klass.jit_attr
     def known_arches(self) -> frozenset[str]:
@@ -1247,8 +1229,8 @@ class SquashfsRepoConfig(RepoConfig):
 
     def __init__(self, sqfs_file, location, *args, **kwargs):
         sqfs_path = pjoin(location, sqfs_file)
-        object.__setattr__(self, "_sqfs", sqfs_path)
-        object.__setattr__(self, "location", location)
+        self._sqfs = sqfs_path
+        self.location = location
         # if squashfs archive exists in the repo, try to mount it over itself
         if os.path.exists(self._sqfs):
             try:

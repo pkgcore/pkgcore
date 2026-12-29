@@ -21,9 +21,6 @@ def get_definition(obj) -> "Definition":
 
 type T = typing.TypeVar
 
-# enforce this at types checking time.
-type_names = ("list", "str", "bool", "int")
-
 
 class Definition(Simple, GenericEquality):
     """Declares how a callable is invoked by the config subsystem.
@@ -63,6 +60,15 @@ class Definition(Simple, GenericEquality):
         removal_in=(0, 13, 0),
     )
 
+    # enforce this at types checking time.
+    type_primitives = (
+        "bool",
+        "callable",  # remove this; this comes from some hacks used with injecting glue sections.
+        "int",
+        "list",
+        "str",
+    )
+
     def __init__(
         self,
         invokable: typing.Callable,
@@ -89,6 +95,18 @@ class Definition(Simple, GenericEquality):
             raise errors.TypeDefinitionError(
                 f"the following var(s) are not allowed in types: {', '.join(sorted(disallowed))}"
             )
+        for k, v in self.types.items():
+            if v in self.type_primitives:
+                continue
+            l = v.split(":")
+            if l[0] not in ("ref", "refs", "lazy_ref", "lazy_refs"):
+                raise errors.TypeDefinitionError(
+                    f"types var {k!r} has an unsupported value type: {v!r}; supported is {self.type_primitives!r}, or using refs"
+                )
+            elif len(l) != 2 or not l[1]:
+                raise errors.TypeDefinitionError(
+                    f"type {k!r} reference must in the form of `ref:<type>`: {v!r}"
+                )
 
     @classmethod
     def from_decorator[**P, T](

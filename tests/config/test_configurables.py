@@ -19,6 +19,21 @@ class TestDefinition:
             with pytest.raises(errors.TypeDefinitionError):
                 configurables.Definition(f, "blah", types={var: "str"})
 
+        for s in configurables.Definition.type_primitives:
+            configurables.Definition(f, "blah", types={"x": s})
+
+        for s in ("ref", "refs", "lazy_ref", "lazy_refs"):
+            configurables.Definition(f, "blah", types={"x": f"{s}:asdf"})
+            with pytest.raises(errors.TypeDefinitionError):
+                # bare `ref:` for example
+                configurables.Definition(f, "blah", types={"x": s})
+            with pytest.raises(errors.TypeDefinitionError):
+                # bare `ref:` for example
+                configurables.Definition(f, "blah", types={"x": f"{s}:"})
+            with pytest.raises(errors.TypeDefinitionError):
+                # bare `ref:` for example
+                configurables.Definition(f, "blah", types={"x": f"{s}:x:"})
+
     @pytest.mark.parametrize(
         "register_func",
         (configurables.Definition.from_decorator, configurables.register),

@@ -822,11 +822,11 @@ def test_autoload_wrong_type():
 
 
 def test_lazy_refs():
-    @register(typename="repo", types={"myrepo": "lazy_ref:repo", "thing": "lazy_ref"})
+    @register(typename="repo", types={"myrepo": "lazy_ref:repo", "thing": "str"})
     def reporef(myrepo=None, thing=None):
         return myrepo, thing
 
-    @register(typename="repo", types={"myrepo": "lazy_refs:repo", "thing": "lazy_refs"})
+    @register(typename="repo", types={"myrepo": "lazy_refs:repo", "thing": "str"})
     def reporefs(myrepo=None, thing=None):
         return myrepo, thing
 

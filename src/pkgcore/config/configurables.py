@@ -66,14 +66,14 @@ class Definition(Simple, GenericEquality):
 
     def __init__(
         self,
-        invokable: typing.Callable,
+        callable: typing.Callable,
         typename: str,
         args: Mapping[str, str] | None = {},
         required: typing.Sequence[str] = (),
         doc: str | None = None,
         allow_unknowns: bool = False,
     ):
-        self.callable = invokable
+        self.callable = callable
         self.typename = typename
         self.args = args if args is not None else {}
         self.required = tuple(required)

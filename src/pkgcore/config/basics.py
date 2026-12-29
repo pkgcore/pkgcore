@@ -276,6 +276,8 @@ def convert_string(central, value, arg_type: str):
 def convert_asis(central, value, arg_type: str):
     """ "Conversion" func assuming the types are already correct."""
     match arg_type:
+        case "passthrough":
+            return value
         case "callable":
             if not callable(value):
                 raise errors.ConfigurationError(f"{value!r} is not callable")

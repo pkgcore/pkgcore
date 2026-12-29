@@ -60,6 +60,7 @@ class Definition(Simple, GenericEquality):
         "global_config",  # see central.py ; this should be encapsulated better.
         "int",
         "list",
+        "passthrough",  # this is an internal type; it's used by some code to pass data in a way that config formats on disk can't represent
         "str",
     )
 

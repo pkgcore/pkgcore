@@ -39,6 +39,15 @@ class fake_operations(operations):
         )
 
 
+@register(
+    typename="repo",
+    args={
+        "livefs": "bool",
+        "frozen": "passthrough",
+        "repo_id": "str",
+        "data": "passthrough",
+    },
+)
 class FakeRepo(util.SimpleTree):
     operations_kls = fake_operations
 
@@ -57,11 +66,15 @@ class FakeRepo(util.SimpleTree):
 
 
 def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
-    @register("repo")
-    def repo():
-        return FakeRepo(repo_data, livefs=livefs, frozen=frozen, repo_id=repo_id)
-
-    return basics.HardCodedConfigSection({"class": repo})
+    return basics.HardCodedConfigSection(
+        {
+            "class": FakeRepo,
+            "data": repo_data,
+            "livefs": livefs,
+            "frozen": frozen,
+            "repo_id": repo_id,
+        }
+    )
 
 
 @register(

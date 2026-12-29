@@ -23,7 +23,7 @@ def dump_section(config, out):
     if config.default:
         out.write("default true;")
     for key, val in sorted(config.config.items()):
-        typename = config.type.types.get(key)
+        typename = config.type.args.get(key)
         if typename is None:
             if config.type.allow_unknowns:
                 typename = "str"
@@ -80,7 +80,7 @@ def get_classes(configs):
             f"{config.type.callable.__module__}.{config.type.callable.__name__}"
         )
         for key, val in config.config.items():
-            typename = config.type.types.get(key)
+            typename = config.type.args.get(key)
             if typename is None:
                 continue
             if typename.startswith("ref:"):
@@ -187,7 +187,7 @@ def write_type(out, type_obj):
     if type_obj.allow_unknowns:
         out.write("values not listed are handled as strings")
     out.write()
-    for name, typename in sorted(type_obj.types.items()):
+    for name, typename in sorted(type_obj.args.items()):
         if typename.startswith("lazy_ref:"):
             typename = typename[len("lazy_ref:") :]
         elif typename.startswith("lazy_refs:"):

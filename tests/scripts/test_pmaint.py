@@ -57,7 +57,7 @@ class FakeRepo(util.SimpleTree):
 
 
 def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
-    @register(typename="repo")
+    @register("repo")
     def repo():
         return FakeRepo(repo_data, livefs=livefs, frozen=frozen, repo_id=repo_id)
 
@@ -65,8 +65,8 @@ def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
 
 
 @register(
-    typename="domain",
-    types={"binpkg": "refs:repo", "repos": "refs:repo", "vdb": "refs:repo"},
+    "domain",
+    args={"binpkg": "refs:repo", "repos": "refs:repo", "vdb": "refs:repo"},
     required=["repos", "binpkg", "vdb"],
 )
 class FakeDomain:
@@ -112,7 +112,7 @@ class FakeSyncer(base.Syncer):
         return self.succeed
 
 
-@register(typename="repo_config", types={"succeed": "bool"})
+@register("repo_config", args={"succeed": "bool"})
 class SyncableRepo(syncable.tree, util.SimpleTree):
     def __init__(self, succeed=True):
         util.SimpleTree.__init__(self, {})

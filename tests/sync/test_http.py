@@ -7,7 +7,7 @@ class Test_http_syncer:
         assert_config_type(
             http_syncer,
             typename="syncer",
-            types={
+            args={
                 "basedir": "str",
                 "opts": "str",
                 "path": "str",

@@ -242,8 +242,8 @@ def load_property(
 # XXX ouch, verify this crap and add defaults and stuff
 # TODO this is missing defaults
 @register(
-    typename="domain",
-    types={
+    "domain",
+    args={
         "CBUILD": "str",
         "CCACHE_DIR": "str",
         "CFLAGS": "str",

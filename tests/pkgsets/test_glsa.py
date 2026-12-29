@@ -141,7 +141,7 @@ class TestGlsaDirSet:
         assert_config_type(
             glsa.GlsaDirSet,
             typename="pkgset",
-            types={"src": "ref:repo"},
+            args={"src": "ref:repo"},
             required=["src"],
         )
 
@@ -151,6 +151,6 @@ class TestSecurityUpgrades:
         assert_config_type(
             glsa.SecurityUpgrades,
             typename="pkgset",
-            types={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
+            args={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
             required=["ebuild_repo", "vdb", "arch"],
         )

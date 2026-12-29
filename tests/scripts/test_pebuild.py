@@ -11,8 +11,8 @@ from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
 @register(
-    typename="domain",
-    types={"repo": "ref:repo"},
+    "domain",
+    args={"repo": "ref:repo"},
     required=["repo"],
 )
 class FakeDomain:
@@ -21,7 +21,7 @@ class FakeDomain:
         self.ebuild_repos_unfiltered = repo
 
 
-@register(typename="repo")
+@register("repo")
 def fake_repo():
     pkgs = [
         FakePkg("app-arch/bzip2-1.0.1-r1", slot="0"),

@@ -24,6 +24,6 @@ class TestBinPkg:
         assert_config_type(
             tree,
             typename="repo",
-            types={"cache_version": "str", "location": "str", "repo_id": "str"},
+            args={"cache_version": "str", "location": "str", "repo_id": "str"},
             required=["location"],
         )

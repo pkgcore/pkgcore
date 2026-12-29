@@ -80,7 +80,7 @@ class TestEclassCache(TestBase):
         assert_config_type(
             eclass_cache.cache,
             typename="eclass_cache",
-            types={"location": "str", "path": "str"},
+            args={"location": "str", "path": "str"},
             required=["path"],
         )
 
@@ -106,7 +106,7 @@ class TestStackedCaches(TestEclassCache):
         assert_config_type(
             eclass_cache.StackedCaches,
             typename="eclass_cache",
-            types={
+            args={
                 "caches": "refs:eclass_cache",
                 "eclassdir": "str",
                 "location": "str",

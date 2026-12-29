@@ -6,8 +6,8 @@ from . import base
 
 
 @register(
-    typename="syncer",
-    types={
+    "syncer",
+    args={
         "basedir": "str",
         "opts": "str",
         "path": "str",

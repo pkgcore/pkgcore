@@ -48,7 +48,7 @@ class TestInstalled:
         assert_config_type(
             installed.Installed,
             typename="pkgset",
-            types={"vdb": "refs:repo"},
+            args={"vdb": "refs:repo"},
             required=["vdb"],
         )
 
@@ -58,6 +58,6 @@ class TestVersionedInstalled:
         assert_config_type(
             installed.VersionedInstalled,
             typename="pkgset",
-            types={"vdb": "refs:repo"},
+            args={"vdb": "refs:repo"},
             required=["vdb"],
         )

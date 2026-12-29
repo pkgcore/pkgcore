@@ -33,5 +33,5 @@ class TestDarcsSyncer:
         assert_config_type(
             darcs.darcs_syncer,
             typename="syncer",
-            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

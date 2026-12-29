@@ -4,7 +4,7 @@ from pkgcore.scripts import pclonecache
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
-@register(typename="cache", types={"readonly": "bool"})
+@register("cache", args={"readonly": "bool"})
 class Cache:
     def __init__(self, readonly=True):
         self.readonly = self.frozen = readonly

@@ -21,14 +21,14 @@ class _Base:
                 yield self.getter(pkg)
 
 
-@register(typename="pkgset", types={"vdb": "refs:repo"}, required=["vdb"])
+@register("pkgset", args={"vdb": "refs:repo"}, required=["vdb"])
 class Installed(_Base):
     """Set of packages holding slotted atoms of all installed packages."""
 
     getter = operator.attrgetter("slotted_atom")
 
 
-@register(typename="pkgset", types={"vdb": "refs:repo"}, required=["vdb"])
+@register("pkgset", args={"vdb": "refs:repo"}, required=["vdb"])
 class VersionedInstalled(_Base):
     """Set of packages holding versioned atoms of all installed packages."""
 

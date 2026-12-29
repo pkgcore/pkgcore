@@ -1853,7 +1853,7 @@ class TestOnDiskProfile(profile_mixin):
         assert_config_type(
             profiles.OnDiskProfile,
             typename="profile",
-            types={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
+            args={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
             required=["basepath", "profile"],
         )
 
@@ -1981,7 +1981,7 @@ class TestUserProfile:
         assert_config_type(
             profiles.UserProfile,
             typename="profile",
-            types={
+            args={
                 "load_profile_base": "bool",
                 "parent_path": "str",
                 "parent_profile": "str",

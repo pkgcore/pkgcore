@@ -8,27 +8,27 @@ from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
 @register(
-    typename="spork",
-    types={"reff": "ref:spork"},
+    "spork",
+    args={"reff": "ref:spork"},
     required=["reff"],
 )
 def spork(reff):
     """Test thing."""
 
 
-@register(typename="foon")
+@register("foon")
 def foon():
     pass
 
 
-@register(typename="spork")
+@register("spork")
 def pseudospork():
     pass
 
 
 @register(
-    typename="multi",
-    types={
+    "multi",
+    args={
         "string": "str",
         "boolean": "bool",
         "list": "list",
@@ -44,12 +44,12 @@ def multi(**kwargs):
     """Just something taking all kinds of args."""
 
 
-@register(typename="counter", types={"count": "int"})
+@register("counter", args={"count": "int"})
 def counter(count=0):
     """Configurable with an int setting."""
 
 
-@register(typename="increment", types={"inc": "list"}, allow_unknowns=True)
+@register("increment", args={"inc": "list"}, allow_unknowns=True)
 def increment(inc=()):
     """Noop."""
 
@@ -102,7 +102,7 @@ class TestClasses(ArgParseMixin):
         sections = []
         for i in range(10):
 
-            @register(typename="spork")
+            @register("spork")
             def noop():
                 """noop"""
 

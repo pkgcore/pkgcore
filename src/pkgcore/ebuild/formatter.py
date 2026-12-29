@@ -95,7 +95,7 @@ def register_configurable[T](invokable: T) -> T:
     # implementation registry, rather than config.
     # Regardless, this register exists to inject a noop in
     # that addersses that.
-    configurables.register(typename="pmerge_formatter")(invokable)
+    configurables.register("pmerge_formatter")(invokable)
     d = configurables.get_definition(invokable)
     object.__setattr__(d, "callable", lambda: invokable)
     return invokable

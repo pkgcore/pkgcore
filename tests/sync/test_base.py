@@ -64,7 +64,7 @@ class TestSyncer:
         assert_config_type(
             base.Syncer,
             typename="syncer",
-            types={
+            args={
                 "default_verbosity": "int",
                 "opts": "str",
                 "path": "str",
@@ -126,7 +126,7 @@ class TestExternalSyncer:
         assert_config_type(
             base.ExternalSyncer,
             typename="syncer",
-            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )
 
 
@@ -175,7 +175,7 @@ class TestVcsSyncer:
         assert_config_type(
             base.VcsSyncer,
             typename="syncer",
-            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )
 
 
@@ -191,6 +191,6 @@ class TestGenericSyncer:
         assert_config_type(
             base.GenericSyncer,
             typename="syncer",
-            types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
+            args={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
             required=["basedir", "uri"],
         )

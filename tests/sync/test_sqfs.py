@@ -28,7 +28,7 @@ class TestSqfsSyncer:
         assert_config_type(
             sqfs_syncer,
             typename="syncer",
-            types={
+            args={
                 "basedir": "str",
                 "opts": "str",
                 "path": "str",

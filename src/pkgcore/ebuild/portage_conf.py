@@ -48,8 +48,8 @@ def my_convert_hybrid(manager, val, arg_type):
 
 
 @register(
-    typename="pkgset",
-    types={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
+    "pkgset",
+    args={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
     required=["ebuild_repo", "vdb", "profile"],
 )
 def SecurityUpgradesViaProfile(ebuild_repo, vdb, profile):

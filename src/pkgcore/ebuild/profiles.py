@@ -932,8 +932,8 @@ class ProfileStack:
 
 
 @register(
-    typename="profile",
-    types={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
+    "profile",
+    args={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
     required=["basepath", "profile"],
 )
 class OnDiskProfile(ProfileStack):
@@ -1002,8 +1002,8 @@ class UserProfileNode(ProfileNode, caching=False):
 
 
 @register(
-    typename="profile",
-    types={
+    "profile",
+    args={
         "load_profile_base": "bool",
         "parent_path": "str",
         "parent_profile": "str",

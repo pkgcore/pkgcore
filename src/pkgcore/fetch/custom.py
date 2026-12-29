@@ -24,8 +24,8 @@ class MalformedCommand(errors.FetchError):
 
 
 @register(
-    typename="fetcher",
-    types={
+    "fetcher",
+    args={
         "attempts": "int",
         "command": "str",
         "distdir": "str",

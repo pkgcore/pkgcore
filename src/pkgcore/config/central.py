@@ -159,7 +159,7 @@ class CollapsedConfig:
         # (because of default values) and not everything in the conf dict
         # needs to have a type (because of allow_unknowns).
         for name, val in config.items():
-            typename = self.type.types.get(name)
+            typename = self.type.args.get(name)
             if typename is None:
                 continue
             # central already checked the type, no need to repeat that here.
@@ -196,7 +196,7 @@ class CollapsedConfig:
                     "manager is no longer in memory"
                 )
             config.update(
-                (k, manager) for k, v in self.type.types.items() if v == "global_config"
+                (k, manager) for k, v in self.type.args.items() if v == "global_config"
             )
 
         callable_obj = self.type.callable
@@ -521,7 +521,7 @@ class ConfigManager:
     def _render_config_stack(self, type_obj, config_stack) -> dict[str, typing.Any]:
         conf = {}
         for key in config_stack:
-            if (typename := type_obj.types.get(key)) is None:
+            if (typename := type_obj.args.get(key)) is None:
                 if not type_obj.allow_unknowns:
                     raise errors.ConfigurationError(f"Type of {key!r} unknown")
                 typename = "str"

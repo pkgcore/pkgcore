@@ -7,6 +7,6 @@ class TestSystemSet:
         assert_config_type(
             SystemSet,
             typename="pkgset",
-            types={"profile": "ref:profile"},
+            args={"profile": "ref:profile"},
             required=["profile"],
         )

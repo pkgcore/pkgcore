@@ -33,5 +33,5 @@ class TestBzrSyncer:
         assert_config_type(
             bzr.bzr_syncer,
             typename="syncer",
-            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

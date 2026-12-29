@@ -23,8 +23,8 @@ from .contents import ContentsFile
 
 
 @register(
-    typename="repo",
-    types={
+    "repo",
+    args={
         "cache_location": "str",
         "disable_cache": "bool",
         "location": "str",
@@ -225,8 +225,8 @@ class _WrappedInstalledPkg(pkg_base.wrapper):
 
 
 @register(
-    typename="repo",
-    types={
+    "repo",
+    args={
         "cache_location": "str",
         "disable_cache": "bool",
         "domain": "str",

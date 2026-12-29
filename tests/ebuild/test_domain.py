@@ -278,7 +278,7 @@ class TestDomain:
         assert_config_type(
             domain_mod.domain,
             typename="domain",
-            types={
+            args={
                 "CBUILD": "str",
                 "CCACHE_DIR": "str",
                 "CFLAGS": "str",

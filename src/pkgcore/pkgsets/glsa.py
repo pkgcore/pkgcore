@@ -22,7 +22,7 @@ from ..repository.util import get_virtual_repos
 from ..restrictions import packages, restriction, values
 
 
-@register(typename="pkgset", types={"src": "ref:repo"}, required=["src"])
+@register("pkgset", args={"src": "ref:repo"}, required=["src"])
 class GlsaDirSet(GenericEquality):
     """generate a pkgset based on GLSA's distributed via a directory.
 
@@ -246,8 +246,8 @@ def find_vulnerable_repo_pkgs(glsa_src, repo, grouped=False, arch=None):
 
 
 @register(
-    typename="pkgset",
-    types={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
+    "pkgset",
+    args={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
     required=["ebuild_repo", "vdb", "arch"],
 )
 class SecurityUpgrades(GenericEquality):

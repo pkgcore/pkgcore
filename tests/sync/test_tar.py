@@ -46,7 +46,7 @@ class TestTarSyncer:
         assert_config_type(
             tar_syncer,
             typename="syncer",
-            types={
+            args={
                 "basedir": "str",
                 "opts": "str",
                 "path": "str",

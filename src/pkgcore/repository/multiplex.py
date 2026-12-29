@@ -58,7 +58,7 @@ class operations(repo_interface.operations_proxy):
         return ret
 
 
-@register(typename="repo", types={"repos": "refs:repo"})
+@register("repo", args={"repos": "refs:repo"})
 class tree(prototype.tree):
     """Repository combining multiple repos together.
 

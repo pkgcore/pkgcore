@@ -8,8 +8,8 @@ from ..config.configurables import register
 
 
 @register(
-    typename="pkgset",
-    types={"profile": "ref:profile"},
+    "pkgset",
+    args={"profile": "ref:profile"},
     required=["profile"],
 )
 class SystemSet:

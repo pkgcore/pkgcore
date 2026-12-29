@@ -96,7 +96,7 @@ class TestConvertString:
             basics.convert_string(None, source["bool"], "frob")
 
     def test_section_ref(self):
-        @register(typename="spoon")
+        @register("spoon")
         def spoon():
             """Noop."""
 
@@ -119,7 +119,7 @@ class TestConvertString:
             basics.convert_string(TestCentral(), "missing", "ref:spoon").instantiate()
 
     def test_section_refs(self):
-        @register(typename="spoon")
+        @register("spoon")
         def spoon():
             """Noop."""
 
@@ -256,6 +256,6 @@ def test_parse_config_file(tmp_path):
     assert_config_type(
         basics.parse_config_file,
         typename="configsection",
-        types={"parser": "callable", "path": "str"},
+        args={"parser": "callable", "path": "str"},
         required=["path", "parser"],
     )

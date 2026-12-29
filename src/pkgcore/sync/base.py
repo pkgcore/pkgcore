@@ -56,8 +56,8 @@ class MissingBinary(SyncError):
 
 
 @register(
-    typename="syncer",
-    types={
+    "syncer",
+    args={
         "default_verbosity": "int",
         "opts": "str",
         "path": "str",
@@ -147,8 +147,8 @@ class Syncer:
 
 
 @register(
-    typename="syncer",
-    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+    "syncer",
+    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
 )
 class ExternalSyncer(Syncer):
     """Base class for syncers that spawn a binary to do the the actual work."""
@@ -225,8 +225,8 @@ class ExternalSyncer(Syncer):
 
 
 @register(
-    typename="syncer",
-    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+    "syncer",
+    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
 )
 class VcsSyncer(ExternalSyncer):
     def _sync(self, verbosity):
@@ -276,8 +276,8 @@ def _load_syncers():
 
 
 @register(
-    typename="syncer",
-    types={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
+    "syncer",
+    args={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
     required=["basedir", "uri"],
 )
 def GenericSyncer(basedir, uri, **kwargs):

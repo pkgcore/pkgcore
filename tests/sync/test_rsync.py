@@ -92,7 +92,7 @@ class TestRsyncSyncer:
         assert_config_type(
             rsync.rsync_syncer,
             typename="syncer",
-            types={
+            args={
                 "basedir": "str",
                 "compress": "bool",
                 "conn_timeout": "str",
@@ -116,7 +116,7 @@ class TestRsyncTimestampSyncer(TestRsyncSyncer):
         assert_config_type(
             rsync.rsync_timestamp_syncer,
             typename="syncer",
-            types={
+            args={
                 "basedir": "str",
                 "compress": "bool",
                 "conn_timeout": "str",

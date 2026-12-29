@@ -258,7 +258,7 @@ class TestUnconfiguredTree:
         assert_config_type(
             repository.UnconfiguredTree,
             typename="repo",
-            types={
+            args={
                 "allow_missing_manifests": "bool",
                 "cache": "refs:cache",
                 "default_mirrors": "list",
@@ -523,7 +523,7 @@ def test_tree():
     assert_config_type(
         repository.tree,
         typename="repo",
-        types={
+        args={
             "allow_missing_manifests": "bool",
             "cache": "refs:cache",
             "config": "global_config",

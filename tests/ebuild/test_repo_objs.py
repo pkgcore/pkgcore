@@ -1211,7 +1211,7 @@ class TestRepoConfig:
         assert_config_type(
             repo_objs.RepoConfig,
             typename="repo_config",
-            types={
+            args={
                 "config_name": "str",
                 "location": "str",
                 "profiles_base": "str",
@@ -1258,7 +1258,7 @@ class TestSquashfsRepoConfig:
         assert_config_type(
             repo_objs.SquashfsRepoConfig,
             typename="repo_config",
-            types={
+            args={
                 "config_name": "str",
                 "location": "str",
                 "sqfs_file": "str",

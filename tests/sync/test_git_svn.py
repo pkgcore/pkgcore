@@ -35,5 +35,5 @@ class TestGitSVNSyncer:
         assert_config_type(
             git_svn.git_svn_syncer,
             typename="syncer",
-            types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

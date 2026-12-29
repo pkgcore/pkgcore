@@ -209,6 +209,6 @@ def test_SecurityUpgradesViaProfile():
     assert_config_type(
         SecurityUpgradesViaProfile,
         typename="pkgset",
-        types={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
+        args={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
         required=["ebuild_repo", "vdb", "profile"],
     )

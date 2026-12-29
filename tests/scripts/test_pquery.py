@@ -12,8 +12,8 @@ from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
 @register(
-    typename="domain",
-    types={"repos": "refs:repo", "root": "str", "vdb": "refs:repo"},
+    "domain",
+    args={"repos": "refs:repo", "root": "str", "vdb": "refs:repo"},
     required=["repos", "vdb"],
 )
 class FakeDomain:
@@ -24,14 +24,14 @@ class FakeDomain:
         self.root = root
 
 
-@register(typename="repo")
+@register("repo")
 def fake_repo():
     return util.SimpleTree(
         {"spork": {"foon": ("1", "2")}}, pkg_klass=FakePkg.for_tree_usage
     )
 
 
-@register(typename="repo")
+@register("repo")
 def fake_vdb():
     return util.SimpleTree({})
 
@@ -71,7 +71,7 @@ class TestCommandline(ArgParseMixin):
                         # note we're using a raw CPV; this is to remove all metadata attributes and force pquery
                         # to display its behaviour for missing.
                         {
-                            "class": register(typename="repo")(
+                            "class": register("repo")(
                                 lambda: util.SimpleTree(
                                     {"abc": {"def": ["2"]}}, pkg_klass=cpv.VersionedCPV
                                 )
@@ -136,7 +136,7 @@ class TestCommandline(ArgParseMixin):
         class Pkg(cpv.VersionedCPV):
             contents = contentsSet([fs.fsFile("/usr/bin/ls", strict=False)])
 
-        vdb = register(typename="repo")(
+        vdb = register("repo")(
             lambda: util.SimpleTree({"sys-apps": {"coreutils": ("1",)}}, pkg_klass=Pkg)
         )
         config = basics.HardCodedConfigSection(

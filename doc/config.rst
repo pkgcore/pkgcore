@@ -110,7 +110,7 @@ via registering with :class:`~pkgcore.config.configurables.register`.
 
     @register(
         "cache",
-        types={
+        args={
             "cache": "ref:cache",
             "location": "str",
             "paths": "list"

@@ -106,7 +106,7 @@ class TestFlatHash:
         assert_config_type(
             flat_hash.database,
             typename="cache",
-            types={
+            args={
                 "auxdbkeys": "list",
                 "label": "str",
                 "location": "str",
@@ -121,7 +121,7 @@ class TestMd5Cache:
         assert_config_type(
             flat_hash.md5_cache,
             typename="cache",
-            types={
+            args={
                 "auxdbkeys": "list",
                 "label": "str",
                 "location": "str",

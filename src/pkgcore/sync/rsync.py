@@ -19,8 +19,8 @@ from . import base
 
 
 @register(
-    typename="syncer",
-    types={
+    "syncer",
+    args={
         "basedir": "str",
         "compress": "bool",
         "conn_timeout": "str",
@@ -166,8 +166,8 @@ class rsync_syncer(base.ExternalSyncer):
 
 
 @register(
-    typename="syncer",
-    types={
+    "syncer",
+    args={
         "basedir": "str",
         "compress": "bool",
         "conn_timeout": "str",

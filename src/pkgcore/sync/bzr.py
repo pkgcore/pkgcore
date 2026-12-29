@@ -6,8 +6,8 @@ from . import base
 
 
 @register(
-    typename="syncer",
-    types={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+    "syncer",
+    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
 )
 class bzr_syncer(base.VcsSyncer):
     binary = "bzr"

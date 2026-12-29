@@ -291,8 +291,8 @@ class ProvidesRepo(util.SimpleTree):
 
 
 @register(
-    typename="repo",
-    types={
+    "repo",
+    args={
         "allow_missing_manifests": "bool",
         "cache": "refs:cache",
         "default_mirrors": "list",
@@ -740,8 +740,8 @@ class UnconfiguredTree(prototype.tree):
 
 
 @register(
-    typename="repo",
-    types={
+    "repo",
+    args={
         "allow_missing_manifests": "bool",
         "cache": "refs:cache",
         "config": "global_config",

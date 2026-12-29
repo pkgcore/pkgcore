@@ -7,7 +7,7 @@ class Test_tree:
         assert_config_type(
             tree,
             typename="repo",
-            types={
+            args={
                 "cache_location": "str",
                 "disable_cache": "bool",
                 "location": "str",
@@ -22,7 +22,7 @@ class TestConfiguredTree:
         assert_config_type(
             ConfiguredTree,
             typename="repo",
-            types={
+            args={
                 "cache_location": "str",
                 "disable_cache": "bool",
                 "domain": "str",

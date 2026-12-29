@@ -7,6 +7,6 @@ class TestEclassConsumerSet:
         assert_config_type(
             EclassConsumerSet,
             typename="pkgset",
-            types={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},
+            args={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},
             required=["vdb", "repos", "eclasses"],
         )

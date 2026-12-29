@@ -57,7 +57,7 @@ class TestCVSSyncer:
         assert_config_type(
             cvs.cvs_syncer,
             typename="syncer",
-            types={
+            args={
                 "basedir": "str",
                 "opts": "str",
                 "path": "str",

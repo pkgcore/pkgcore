@@ -6,8 +6,8 @@ from .http import http_syncer
 
 
 @register(
-    typename="syncer",
-    types={
+    "syncer",
+    args={
         "basedir": "str",
         "opts": "str",
         "path": "str",

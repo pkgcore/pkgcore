@@ -6,7 +6,7 @@ from pkgcore.config import basics, load_config
 from pkgcore.config.configurables import register
 
 
-@register(typename="foo")
+@register("foo")
 def passthrough(*args, **kwargs):
     return args, kwargs
 

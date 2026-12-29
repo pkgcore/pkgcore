@@ -811,8 +811,8 @@ class OverlayedProfiles(Profiles):
 
 
 @register(
-    typename="repo_config",
-    types={
+    "repo_config",
+    args={
         "config_name": "str",
         "location": "str",
         "profiles_base": "str",
@@ -1209,8 +1209,8 @@ class RepoConfig(syncable.tree, immutable.Simple):
 
 
 @register(
-    typename="repo_config",
-    types={
+    "repo_config",
+    args={
         "config_name": "str",
         "location": "str",
         "sqfs_file": "str",

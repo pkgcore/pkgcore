@@ -156,7 +156,7 @@ class TestFetch:
         assert_config_type(
             custom.fetcher,
             typename="fetcher",
-            types={
+            args={
                 "attempts": "int",
                 "command": "str",
                 "distdir": "str",

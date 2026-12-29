@@ -19,8 +19,8 @@ from . import errors, fs_template
 
 # TODO: different way of passing in default auxdbkeys and location
 @register(
-    typename="cache",
-    types={
+    "cache",
+    args={
         "readonly": "bool",
         "location": "str",
         "label": "str",
@@ -161,8 +161,8 @@ class database(fs_template.FsBased):
 
 
 @register(
-    typename="cache",
-    types={"auxdbkeys": "list", "label": "str", "location": "str", "readonly": "bool"},
+    "cache",
+    args={"auxdbkeys": "list", "label": "str", "location": "str", "readonly": "bool"},
     required=["location"],
 )
 class md5_cache(database):

@@ -7,7 +7,7 @@ from ...config import basics, central
 from ...config.configurables import register
 
 
-@register(typename="domain")
+@register("domain")
 class fake_domain:
     def __init__(self):
         pass

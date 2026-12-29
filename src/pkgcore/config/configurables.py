@@ -39,11 +39,11 @@ class Definition(Simple, GenericEquality):
 
     __slots__ = (
         "allow_unknowns",
+        "args",
         "callable",
         "doc",
         "required",
         "typename",
-        "types",
     )
 
     __attr_comparison__ = __slots__
@@ -67,29 +67,29 @@ class Definition(Simple, GenericEquality):
         self,
         invokable: typing.Callable,
         typename: str,
-        types: Mapping[str, str] | None = {},
+        args: Mapping[str, str] | None = {},
         required: typing.Sequence[str] = (),
         doc: str | None = None,
         allow_unknowns: bool = False,
     ):
         self.callable = invokable
         self.typename = typename
-        self.types = types if types is not None else {}
+        self.args = args if args is not None else {}
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
 
-        if disallowed := set(self.types).intersection(("class", "inherit", "default")):
+        if disallowed := set(self.args).intersection(("class", "inherit", "default")):
             raise errors.TypeDefinitionError(
                 f"the following var(s) are not allowed in types: {', '.join(sorted(disallowed))}"
             )
 
-        if missing := set(self.required).difference(self.types):
+        if missing := set(self.required).difference(self.args):
             raise errors.TypeDefinitionError(
                 f"required specifies args {', '.join(sorted(missing))} which are not defined in types"
             )
 
-        for k, v in self.types.items():
+        for k, v in self.args.items():
             if v in self.type_primitives:
                 continue
             l = v.split(":")
@@ -120,7 +120,7 @@ class Definition(Simple, GenericEquality):
 
     @property
     def requires_global_config(self) -> bool:
-        return any(v == "global_config" for v in self.types.values())
+        return any(v == "global_config" for v in self.args.values())
 
 
 register = Definition.from_decorator

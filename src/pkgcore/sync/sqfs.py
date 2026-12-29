@@ -7,6 +7,7 @@ from .http import http_syncer
 
 @register(
     "syncer",
+    "squashfs",
     args={
         "basedir": "str",
         "opts": "str",

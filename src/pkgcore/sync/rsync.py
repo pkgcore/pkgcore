@@ -20,6 +20,7 @@ from . import base
 
 @register(
     "syncer",
+    "rsync",
     args={
         "basedir": "str",
         "compress": "bool",
@@ -167,6 +168,8 @@ class rsync_syncer(base.ExternalSyncer):
 
 @register(
     "syncer",
+    "rsync_timestamp",
+    doc="rsync only when the serverside 'metadata/timestamp.chk' file content is newer than local",
     args={
         "basedir": "str",
         "compress": "bool",

@@ -8,6 +8,7 @@ from pkgcore.test.scripts.helpers import ArgParseMixin
 
 @register(
     "spork",
+    "spork",
     args={"reff": "ref:spork"},
     required=["reff"],
 )
@@ -15,17 +16,18 @@ def spork(reff):
     """Test thing."""
 
 
-@register("foon")
+@register("foon", "foon")
 def foon():
     pass
 
 
-@register("spork")
+@register("spork", "pseudospork")
 def pseudospork():
     pass
 
 
 @register(
+    "multi",
     "multi",
     args={
         "string": "str",
@@ -43,12 +45,12 @@ def multi(**kwargs):
     """Just something taking all kinds of args."""
 
 
-@register("counter", args={"count": "int"})
+@register("counter", "counter", args={"count": "int"})
 def counter(count=0):
     """Configurable with an int setting."""
 
 
-@register("increment", args={"inc": "list"}, allow_unknowns=True)
+@register("increment", "increment", args={"inc": "list"}, allow_unknowns=True)
 def increment(inc=()):
     """Noop."""
 
@@ -105,7 +107,7 @@ class TestClasses(ArgParseMixin):
                 """noop"""
 
             noop.__qualname__ = noop.__name__ = str(i)
-            register("spork")(noop)
+            register("spork", f"noop{i}")(noop)
 
             sections.append(basics.HardCodedConfigSection({"class": noop}))
         self.assertOut(

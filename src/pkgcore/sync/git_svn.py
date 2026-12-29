@@ -7,7 +7,8 @@ from . import base
 
 @register(
     "syncer",
-    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+    "git_svn_syncer",
+    args=base.ExternalSyncer._common_config_args,
 )
 class git_svn_syncer(base.VcsSyncer):
     binary = "git"

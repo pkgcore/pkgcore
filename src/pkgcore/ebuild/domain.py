@@ -243,6 +243,7 @@ def load_property(
 # TODO this is missing defaults
 @register(
     "domain",
+    "domain",
     args={
         "CBUILD": "str",
         "CCACHE_DIR": "str",

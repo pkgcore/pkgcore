@@ -292,6 +292,7 @@ class ProvidesRepo(util.SimpleTree):
 
 @register(
     "repo",
+    "ebuild_expert",
     args={
         "allow_missing_manifests": "bool",
         "cache": "refs:cache",
@@ -741,6 +742,7 @@ class UnconfiguredTree(prototype.tree):
 
 @register(
     "repo",
+    "ebuild",
     args={
         "allow_missing_manifests": "bool",
         "cache": "refs:cache",

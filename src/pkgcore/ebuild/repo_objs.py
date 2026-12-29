@@ -812,6 +812,7 @@ class OverlayedProfiles(Profiles):
 
 @register(
     "repo_config",
+    "path",
     args={
         "config_name": "str",
         "location": "str",
@@ -1210,6 +1211,7 @@ class RepoConfig(syncable.tree, immutable.Simple):
 
 @register(
     "repo_config",
+    "squashfs",
     args={
         "config_name": "str",
         "location": "str",

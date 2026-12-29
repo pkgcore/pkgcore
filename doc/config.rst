@@ -110,6 +110,7 @@ via registering with :class:`~pkgcore.config.configurables.register`.
 
     @register(
         "cache",
+        "CacheThing",
         args={
             "cache": "ref:cache",
             "location": "str",

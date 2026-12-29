@@ -7,6 +7,7 @@ from . import base
 
 @register(
     "syncer",
+    "cvs",
     args={
         "basedir": "str",
         "opts": "str",

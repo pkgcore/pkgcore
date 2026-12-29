@@ -9,6 +9,8 @@ from ..config.configurables import register
 
 @register(
     "pkgset",
+    "system",
+    doc="Gentoo standard system set defined by the given profile",
     args={"profile": "ref:profile"},
     required=["profile"],
 )

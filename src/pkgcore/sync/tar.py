@@ -14,6 +14,7 @@ from .http import http_syncer
 
 @register(
     "syncer",
+    "tar",
     args={
         "basedir": "str",
         "opts": "str",

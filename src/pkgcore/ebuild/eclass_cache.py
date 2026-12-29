@@ -86,6 +86,7 @@ class base:
 
 @register(
     "eclass_cache",
+    "cache",
     args={"location": "str", "path": "str"},
     required=["path"],
 )
@@ -116,8 +117,10 @@ class cache(base):
 
 @register(
     "eclass_cache",
+    "stacked",
     args={"caches": "refs:eclass_cache", "eclassdir": "str", "location": "str"},
     required=["caches"],
+    doc="Combines multiple eclass caches.  Used typically for overlays.",
 )
 class StackedCaches(base):
     """

@@ -63,4 +63,6 @@ class TestMultiplex:
         ] == rev_sorted(self.tree1_list + self.tree2_list)
 
     def test_config_api(self):
-        assert_config_def(tree, typename="repo", args={"repos": "refs:repo"})
+        assert_config_def(
+            tree, typename="repo", args={"repos": "refs:repo"}, required=("repos",)
+        )

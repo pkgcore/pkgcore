@@ -1,46 +1,26 @@
 import io
 
 from pkgcore.config import basics
-from pkgcore.config.configurables import register
 from pkgcore.ebuild import atom, cpv
 from pkgcore.fs import fs
 from pkgcore.fs.contents import contentsSet
-from pkgcore.repository import util
+from pkgcore.pytest.plugin import fake_domain, fake_repo
 from pkgcore.scripts import pquery
 from pkgcore.test.misc import FakePkg
 from pkgcore.test.scripts.helpers import ArgParseMixin
 
 
-@register(
-    "domain",
-    args={"repos": "refs:repo", "root": "str", "vdb": "refs:repo"},
-    required=["repos", "vdb"],
-)
-class FakeDomain:
-    def __init__(self, repos, vdb, root="/"):
-        object.__init__(self)
-        self.source_repos = repos
-        self.installed_repos = vdb
-        self.root = root
-
-
-@register("repo")
-def fake_repo():
-    return util.SimpleTree(
-        {"spork": {"foon": ("1", "2")}}, pkg_klass=FakePkg.for_tree_usage
+def make_repo(cpv_dict, pkg_klass=FakePkg.for_tree_usage):
+    return basics.HardCodedConfigSection(
+        {"class": fake_repo, "cpv_dict": cpv_dict, "pkg_klass": pkg_klass}
     )
-
-
-@register("repo")
-def fake_vdb():
-    return util.SimpleTree({})
 
 
 domain_config = basics.HardCodedConfigSection(
     {
-        "class": FakeDomain,
-        "repos": [basics.HardCodedConfigSection({"class": fake_repo})],
-        "vdb": [basics.HardCodedConfigSection({"class": fake_vdb})],
+        "class": fake_domain,
+        "repos": [make_repo({"spork": {"foon": ("1", "2")}})],
+        "vdb": [make_repo({})],
         "default": True,
     }
 )
@@ -65,21 +45,13 @@ class TestCommandline(ArgParseMixin):
     def test_missing_metadata(self):
         simple_repo_config = basics.HardCodedConfigSection(
             {
-                "class": FakeDomain,
+                "class": fake_domain,
                 "repos": [
-                    basics.HardCodedConfigSection(
-                        # note we're using a raw CPV; this is to remove all metadata attributes and force pquery
-                        # to display its behaviour for missing.
-                        {
-                            "class": register("repo")(
-                                lambda: util.SimpleTree(
-                                    {"abc": {"def": ["2"]}}, pkg_klass=cpv.VersionedCPV
-                                )
-                            )
-                        }
-                    )
+                    # note we're using a raw CPV; this is to remove all metadata attributes and force pquery
+                    # to display its behaviour for missing.
+                    make_repo({"abc": {"def": ["2"]}}, pkg_klass=cpv.VersionedCPV)
                 ],
-                "vdb": [basics.HardCodedConfigSection({"class": fake_vdb})],
+                "vdb": [make_repo({})],
                 "default": True,
             }
         )
@@ -114,12 +86,12 @@ class TestCommandline(ArgParseMixin):
     def test_first_across_repos(self):
         two_repos = basics.HardCodedConfigSection(
             {
-                "class": FakeDomain,
+                "class": fake_domain,
                 "repos": [
-                    basics.HardCodedConfigSection({"class": fake_repo}),
-                    basics.HardCodedConfigSection({"class": fake_repo}),
+                    make_repo({"spork": {"foon": ("1", "2")}}),
+                    make_repo({"spork": {"foon": ("1", "2")}}),
                 ],
-                "vdb": [basics.HardCodedConfigSection({"class": fake_vdb})],
+                "vdb": [make_repo({})],
                 "default": True,
             }
         )
@@ -136,14 +108,11 @@ class TestCommandline(ArgParseMixin):
         class Pkg(cpv.VersionedCPV):
             contents = contentsSet([fs.fsFile("/usr/bin/ls", strict=False)])
 
-        vdb = register("repo")(
-            lambda: util.SimpleTree({"sys-apps": {"coreutils": ("1",)}}, pkg_klass=Pkg)
-        )
         config = basics.HardCodedConfigSection(
             {
-                "class": FakeDomain,
+                "class": fake_domain,
                 "repos": [],
-                "vdb": [basics.HardCodedConfigSection({"class": vdb})],
+                "vdb": [make_repo({"sys-apps": {"coreutils": ("1",)}}, pkg_klass=Pkg)],
                 "root": str(tmp_path),
                 "default": True,
             }

@@ -24,6 +24,8 @@ from .contents import ContentsFile
 
 @register(
     "repo",
+    "installed",
+    doc="Standard gentoo repository format used for /var/db/pkg",
     args={
         "cache_location": "str",
         "disable_cache": "bool",
@@ -226,6 +228,7 @@ class _WrappedInstalledPkg(pkg_base.wrapper):
 
 @register(
     "repo",
+    "installed_expert",
     args={
         "cache_location": "str",
         "disable_cache": "bool",

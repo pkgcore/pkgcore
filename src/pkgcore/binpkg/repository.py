@@ -194,6 +194,7 @@ class StackedCache(StackedDict):
 
 @register(
     "repo",
+    "binpkg",
     args={"cache_version": "str", "location": "str", "repo_id": "str"},
     required=["location"],
 )

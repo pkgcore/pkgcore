@@ -60,20 +60,6 @@ class TestSyncer:
             assert o.uid == 1234
             assert o.gid == 5678
 
-    def test_config_api(self):
-        assert_config_def(
-            base.Syncer,
-            typename="syncer",
-            args={
-                "default_verbosity": "int",
-                "opts": "str",
-                "path": "str",
-                "uri": "str",
-                "usersync": "bool",
-            },
-            required=["path", "uri"],
-        )
-
 
 def test_require_binary_skips_cwd(tmp_path, monkeypatch):
     (binary := tmp_path / "foo").write_text("#!/bin/sh\n")
@@ -122,13 +108,6 @@ class TestExternalSyncer:
         assert run.call_args[1]["user"] == o.uid
         assert run.call_args[1]["group"] == o.gid
 
-    def test_config_api(self, which):
-        assert_config_def(
-            base.ExternalSyncer,
-            typename="syncer",
-            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
-        )
-
 
 @mock.patch("shutil.which", return_value="git")
 @mock.patch("pkgcore.sync.base.subprocess.run")
@@ -170,13 +149,6 @@ class TestVcsSyncer:
         syncer = git.git_syncer(str(tmp_path), "git://blah.git")
         syncer.sync(verbosity=-1)
         assert "-q" == run.call_args[0][0][-1]
-
-    def test_config_api(self, run, which):
-        assert_config_def(
-            base.VcsSyncer,
-            typename="syncer",
-            args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
-        )
 
 
 class TestGenericSyncer:

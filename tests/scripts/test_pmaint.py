@@ -2,7 +2,6 @@ import os
 import subprocess
 import sys
 import textwrap
-from functools import partial
 from io import BytesIO
 
 import pytest
@@ -14,6 +13,7 @@ from pkgcore.config.configurables import register
 from pkgcore.ebuild import overlays
 from pkgcore.exceptions import PkgcoreUserException
 from pkgcore.operations.repo import install, operations, replace, uninstall
+from pkgcore.pytest.plugin import fake_domain, fake_repo
 from pkgcore.repository import syncable, util
 from pkgcore.scripts import pmaint
 from pkgcore.sync import base
@@ -24,6 +24,15 @@ Options = AttrAccessible
 
 
 class fake_operations(operations):
+    """Record the operations invoked on an attribute for the operation; installed, replaced, uninstalled"""
+
+    def __init__(self, repo):
+        # a new instance is created per access of repo.operations
+        for attr in ("installed", "replaced", "uninstalled"):
+            if not hasattr(repo, attr):
+                setattr(repo, attr, [])
+        super().__init__(repo)
+
     def _cmd_implementation_install(self, pkg, observer):
         self.repo.installed.append(pkg)
         return derive_op("add_data", install, self.repo, pkg, observer)
@@ -39,57 +48,18 @@ class fake_operations(operations):
         )
 
 
-@register(
-    typename="repo",
-    args={
-        "livefs": "bool",
-        "frozen": "passthrough",
-        "repo_id": "str",
-        "data": "passthrough",
-    },
-)
-class FakeRepo(util.SimpleTree):
-    operations_kls = fake_operations
-
-    def __init__(
-        self, data, frozen=False, livefs=False, repo_id=None, location="/fake"
-    ):
-        self.installed = []
-        self.replaced = []
-        self.uninstalled = []
-        super().__init__(
-            data, pkg_klass=partial(FakePkg.for_tree_usage, repo=self), repo_id=repo_id
-        )
-        self.livefs = livefs
-        self.frozen = frozen
-        self.location = location
-
-
-def make_repo_config(repo_data, livefs=False, frozen=False, repo_id=None):
+def make_repo_config(cpv_dict, repo_id):
     return basics.HardCodedConfigSection(
         {
-            "class": FakeRepo,
-            "data": repo_data,
-            "livefs": livefs,
-            "frozen": frozen,
+            "class": fake_repo,
+            "cpv_dict": cpv_dict,
+            "pkg_klass": FakePkg.for_tree_usage,
+            "frozen": False,
             "repo_id": repo_id,
+            "location": "/fake",
+            "operations_kls": fake_operations,
         }
     )
-
-
-@register(
-    "domain",
-    args={"binpkg": "refs:repo", "repos": "refs:repo", "vdb": "refs:repo"},
-    required=["repos", "binpkg", "vdb"],
-)
-class FakeDomain:
-    def __init__(self, repos, binpkg, vdb):
-        super().__init__()
-        self.repos = repos
-        self.source_repos_raw = util.RepositoryGroup(repos)
-        self.installed_repos = util.RepositoryGroup(vdb)
-        self.binary_repos_raw = util.RepositoryGroup(binpkg)
-        self.vdb = vdb
 
 
 def make_domain(repo=None, binpkg=None, vdb=None):
@@ -100,12 +70,12 @@ def make_domain(repo=None, binpkg=None, vdb=None):
     if vdb is None:
         vdb = {}
     repos_config = make_repo_config(repo, repo_id="fake")
-    binpkg_config = make_repo_config(binpkg, frozen=False, repo_id="fake_binpkg")
+    binpkg_config = make_repo_config(binpkg, repo_id="fake_binpkg")
     vdb_config = make_repo_config(vdb, repo_id="fake_vdb")
 
     return basics.HardCodedConfigSection(
         {
-            "class": FakeDomain,
+            "class": fake_domain,
             "repos": [repos_config],
             "binpkg": [binpkg_config],
             "vdb": [vdb_config],
@@ -125,7 +95,7 @@ class FakeSyncer(base.Syncer):
         return self.succeed
 
 
-@register("repo_config", args={"succeed": "bool"})
+@register("repo_config", "SyncableRepo", args={"succeed": "bool"})
 class SyncableRepo(syncable.tree, util.SimpleTree):
     def __init__(self, succeed=True):
         util.SimpleTree.__init__(self, {})

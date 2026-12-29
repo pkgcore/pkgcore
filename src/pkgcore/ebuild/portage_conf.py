@@ -49,6 +49,8 @@ def my_convert_hybrid(manager, val, arg_type):
 
 @register(
     "pkgset",
+    "GLSA_vulnerable_profile",
+    doc="GLSA vulnerabilities that exist in a given profile",
     args={"ebuild_repo": "ref:repo", "profile": "ref:profile", "vdb": "ref:repo"},
     required=["ebuild_repo", "vdb", "profile"],
 )

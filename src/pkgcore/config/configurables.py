@@ -8,6 +8,7 @@ from collections.abc import Mapping
 
 from snakeoil.klass import GenericEquality, get_attrs_of
 from snakeoil.klass.immutable import Simple
+from snakeoil.mappings import ImmutableDict
 from snakeoil.python_namespaces import import_submodules_of
 
 from pkgcore._internal import deprecated
@@ -71,7 +72,7 @@ class Definition(Simple, GenericEquality):
         self,
         callable: typing.Callable,
         typename: str,
-        name: str | None = None,
+        name: str,
         args: Mapping[str, str] | None = {},
         required: typing.Sequence[str] = (),
         doc: str | None = None,
@@ -79,7 +80,7 @@ class Definition(Simple, GenericEquality):
     ):
         self.callable = callable
         self.typename = typename
-        self.args = args if args is not None else {}
+        self.args = ImmutableDict(args if args is not None else {})
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
@@ -90,7 +91,7 @@ class Definition(Simple, GenericEquality):
                 f"typeame must be a valid python identifier: {typename!r}"
             )
 
-        if name is not None and not name.isidentifier():
+        if not name.isidentifier():
             raise errors.TypeDefinitionError(
                 f"name must be a valid python identifier: {name!r}"
             )

@@ -10,6 +10,8 @@ from .installed import VersionedInstalled
 
 @register(
     "pkgset",
+    "installed_eclass_consumer",
+    doc="The set of installed packages that used the given eclasses",
     args={"eclasses": "list", "repos": "refs:repo", "vdb": "refs:repo"},
     required=["vdb", "repos", "eclasses"],
 )

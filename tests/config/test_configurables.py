@@ -17,22 +17,22 @@ class TestDefinition:
 
         for var in ("class", "inherit", "default"):
             with pytest.raises(errors.TypeDefinitionError):
-                configurables.Definition(f, "blah", args={var: "str"})
+                configurables.Definition(f, "blah", "f", args={var: "str"})
 
         for s in configurables.Definition.type_primitives:
-            configurables.Definition(f, "blah", args={"x": s})
+            configurables.Definition(f, "blah", "f", args={"x": s})
 
         for s in ("ref", "refs", "lazy_ref", "lazy_refs"):
-            configurables.Definition(f, "blah", args={"x": f"{s}:asdf"})
+            configurables.Definition(f, "blah", "f", args={"x": f"{s}:asdf"})
             with pytest.raises(errors.TypeDefinitionError):
                 # bare `ref:` for example
-                configurables.Definition(f, "blah", args={"x": s})
+                configurables.Definition(f, "blah", "f", args={"x": s})
             with pytest.raises(errors.TypeDefinitionError):
                 # bare `ref:` for example
-                configurables.Definition(f, "blah", args={"x": f"{s}:"})
+                configurables.Definition(f, "blah", "f", args={"x": f"{s}:"})
             with pytest.raises(errors.TypeDefinitionError):
                 # bare `ref:` for example
-                configurables.Definition(f, "blah", args={"x": f"{s}:x:"})
+                configurables.Definition(f, "blah", "f", args={"x": f"{s}:x:"})
 
     @pytest.mark.parametrize("name", ("x/", "1s", "x.y", "x#", ""))
     def test_arg_name_validation(self, name):
@@ -42,7 +42,7 @@ class TestDefinition:
     @pytest.mark.parametrize("typename", ("x/", "1s", "x.y", "x#", ""))
     def test_typename_validation(self, typename):
         with pytest.raises(errors.TypeDefinitionError):
-            configurables.Definition(lambda: None, typename, name="asdf")
+            configurables.Definition(lambda: None, typename, "asdf")
 
     @pytest.mark.parametrize(
         "register_func",
@@ -50,7 +50,7 @@ class TestDefinition:
         ids=("classmethod", "module"),
     )
     def test_register(self, register_func, protect_configurables_registry):
-        @register_func("blah", args={"x": "bool"})
+        @register_func("blah", "f", args={"x": "bool"})
         def f(): ...
 
         d = configurables.get_definition(f)
@@ -59,13 +59,15 @@ class TestDefinition:
 
     def test_required(self):
         with pytest.raises(errors.TypeDefinitionError):
-            configurables.Definition(lambda: None, "blah", args={}, required=("x",))
+            configurables.Definition(
+                lambda: None, "blah", "blah", args={}, required=("x",)
+            )
 
 
 class TestRegistry:
-    entry1 = configurables.Definition(lambda: None, "test", name="entry1")
-    entry2 = configurables.Definition(lambda: None, "test", name="entry2")
-    entry3 = configurables.Definition(lambda: None, "test", name="entry3")
+    entry1 = configurables.Definition(lambda: None, "test", "entry1")
+    entry2 = configurables.Definition(lambda: None, "test", "entry2")
+    entry3 = configurables.Definition(lambda: None, "test", "entry3")
 
     @pytest.fixture
     def registry(self, monkeypatch):
@@ -105,7 +107,7 @@ class TestRegistry:
         assert registry["test::entry1"] is self.entry1
 
     def test_register_conflict(self, registry):
-        override = configurables.Definition(lambda: None, "test", name="entry1")
+        override = configurables.Definition(lambda: None, "test", "entry1")
         with pytest.raises(errors.TypeDefinitionError, match="'test::entry1'"):
             registry.register(override)
         assert registry["test::entry1"] is self.entry1

@@ -25,6 +25,8 @@ class MalformedCommand(errors.FetchError):
 
 @register(
     "fetcher",
+    "command",
+    doc="Standard gentoo fetcher that uses external commands",
     args={
         "attempts": "int",
         "command": "str",

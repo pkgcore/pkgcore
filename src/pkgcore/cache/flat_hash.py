@@ -20,6 +20,7 @@ from . import errors, fs_template
 # TODO: different way of passing in default auxdbkeys and location
 @register(
     "cache",
+    "flat_hash",
     args={
         "readonly": "bool",
         "location": "str",
@@ -27,6 +28,7 @@ from . import errors, fs_template
         "auxdbkeys": "list",
     },
     required=["location"],
+    doc="""Standard cache format used in gentoo.""",
 )
 class database(fs_template.FsBased):
     """Stores cache entries in key=value form, stripping newlines."""
@@ -162,8 +164,10 @@ class database(fs_template.FsBased):
 
 @register(
     "cache",
+    "md5_flat_hash",
     args={"auxdbkeys": "list", "label": "str", "location": "str", "readonly": "bool"},
     required=["location"],
+    doc="Standard cache used in gentoo for repositories lacking cryptographic attestation, like rsync.",
 )
 class md5_cache(database):
     chf_type = "md5"

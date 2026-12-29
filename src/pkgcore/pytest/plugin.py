@@ -336,6 +336,56 @@ def make_repo(tmp_path_factory):
     return _make_repo
 
 
+# only expose these registered configurables for tests.
+if "PYTEST_VERSION" in os.environ:
+    from ..config.configurables import register
+
+    @register(
+        "repo",
+        "fake",
+        args={
+            "cpv_dict": "passthrough",
+            "pkg_klass": "passthrough",
+            "livefs": "passthrough",
+            "frozen": "passthrough",
+            "repo_id": "passthrough",
+            "location": "passthrough",
+            "operations_kls": "passthrough",
+        },
+        required=["cpv_dict"],
+    )
+    def fake_repo(cpv_dict, location=None, operations_kls=None, **kwargs):
+        """Configurable wrapping SimpleTree, for tests needing an in-memory repo"""
+        from ..repository.util import SimpleTree
+
+        repo = SimpleTree(cpv_dict, **kwargs)
+        if location is not None:
+            repo.location = location
+        if operations_kls is not None:
+            repo.operations_kls = operations_kls
+        return repo
+
+    @register(
+        "domain",
+        "fake",
+        args={
+            "repos": "refs:repo",
+            "vdb": "refs:repo",
+            "binpkg": "refs:repo",
+            "root": "str",
+        },
+    )
+    class fake_domain:
+        def __init__(self, repos=(), vdb=(), binpkg=(), root="/"):
+            from ..repository.util import RepositoryGroup
+
+            self.root = root
+            self.source_repos = self.source_repos_raw = RepositoryGroup(repos)
+            self.ebuild_repos_unfiltered = self.source_repos
+            self.installed_repos = RepositoryGroup(vdb)
+            self.binary_repos_raw = RepositoryGroup(binpkg)
+
+
 @pytest.fixture
 def protect_configurables_registry():
     """Use this whenever using configurables.registry in tests"""

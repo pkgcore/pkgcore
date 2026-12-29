@@ -10,12 +10,12 @@ pytestmark = pytest.mark.usefixtures("protect_configurables_registry")
 
 
 # A bunch of functions used from various tests below.
-@register("repo", args={"cache": "str"}, required=["cache"])
+@register("repo", "repo", args={"cache": "str"}, required=["cache"])
 def repo(cache):
     return cache
 
 
-@register("drawer", args={"content": "ref:drawer", "contents": "refs:drawer"})
+@register("drawer", "drawer", args={"content": "ref:drawer", "contents": "refs:drawer"})
 def drawer(content=None, contents=None):
     return content, contents
 
@@ -199,7 +199,7 @@ def test_inherit():
 
 
 def test_no_object_returned():
-    @register("noop")
+    @register("noop", "noop")
     def noop():
         """Do not do anything."""
 
@@ -242,7 +242,7 @@ def test_not_callable():
 
 
 def test_raises_instantiationerror():
-    @register("myrepo")
+    @register("myrepo", "myrepo")
     def myrepo():
         raise Exception("I raised")
 
@@ -265,7 +265,7 @@ def test_raises_instantiationerror():
 
 
 def test_raises():
-    @register("myrepo")
+    @register("myrepo", "myrepo")
     def myrepo():
         raise ValueError("I raised")
 
@@ -297,7 +297,7 @@ def test_raises():
 
 
 def test_autoexec():
-    @register("configsection")
+    @register("configsection", "autoloader")
     def autoloader():
         return {
             "spork": basics.HardCodedConfigSection({"class": repo, "cache": "test"})
@@ -322,7 +322,7 @@ def test_autoexec():
 def test_reload():
     mod_dict = {"class": repo, "cache": "test"}
 
-    @register("configsection")
+    @register("configsection", "autoloader")
     def autoloader():
         return {"spork": basics.HardCodedConfigSection(mod_dict)}
 
@@ -359,7 +359,7 @@ def test_instantiate_default_ref():
 
 
 def test_allow_unknowns():
-    @register("myrepo", allow_unknowns=True)
+    @register("myrepo", "myrepo", allow_unknowns=True)
     def myrepo(**kwargs):
         return kwargs
 
@@ -377,6 +377,7 @@ def test_reinstantiate_after_raise():
 
     @register(
         "myrepo",
+        "myrepo",
         args={"thing": "ref:spork"},
         required=["thing"],
     )
@@ -384,7 +385,7 @@ def test_reinstantiate_after_raise():
         assert thing is spork
         raise errors.ComplexInstantiationError("I suck")
 
-    @register("spork")
+    @register("spork", "spork_producer")
     def spork_producer():
         return spork
 
@@ -422,7 +423,7 @@ def test_reinstantiate_after_raise():
 
 
 def test_instantiation_caching():
-    @register("drawer")
+    @register("drawer", "myrepo")
     def myrepo():
         return object()
 
@@ -473,7 +474,7 @@ def test_collapse_named_errors():
 
 
 def test_recursive_autoload():
-    @register("configsection")
+    @register("configsection", "autoloader")
     def autoloader():
         return {
             "autoload-sub": basics.HardCodedConfigSection({"class": autoloader}),
@@ -557,13 +558,14 @@ def test_recursive_inherit():
 
 
 def test_ref_is_cached():
-    @register("myspork")
+    @register("myspork", "myspork")
     def myspork():
         # a fresh instance each call, so identity below means it was cached
         return object()
 
     @register(
         "myspork",
+        "passthrough",
         args={"target": "ref:myspork"},
         required=["target"],
     )
@@ -585,15 +587,15 @@ def test_ref_is_cached():
 
 
 def test_typecheck():
-    @register("repo", args={"myrepo": "ref:repo"})
+    @register("repo", "reporef", args={"myrepo": "ref:repo"})
     def reporef(myrepo=None):
         return myrepo
 
-    @register("repo", args={"myrepo": "refs:repo"})
+    @register("repo", "reporefs", args={"myrepo": "refs:repo"})
     def reporefs(myrepo=None):
         return myrepo
 
-    @register("repo")
+    @register("repo", "myrepo")
     def myrepo():
         return "repo!"
 
@@ -750,7 +752,7 @@ def test_broken_default():
 
 
 def test_instantiate_broken_ref():
-    @register("drawer")
+    @register("drawer", "broken")
     def broken():
         raise errors.ComplexInstantiationError("broken")
 
@@ -791,7 +793,7 @@ def test_instantiate_broken_ref():
 
 
 def test_autoload_instantiationerror():
-    @register("configsection")
+    @register("configsection", "broken")
     def broken():
         raise errors.ComplexInstantiationError("broken")
 
@@ -826,15 +828,15 @@ def test_autoload_wrong_type():
 
 
 def test_lazy_refs():
-    @register("repo", args={"myrepo": "lazy_ref:repo", "thing": "str"})
+    @register("repo", "reporef", args={"myrepo": "lazy_ref:repo", "thing": "str"})
     def reporef(myrepo=None, thing=None):
         return myrepo, thing
 
-    @register("repo", args={"myrepo": "lazy_refs:repo", "thing": "str"})
+    @register("repo", "reporefs", args={"myrepo": "lazy_refs:repo", "thing": "str"})
     def reporefs(myrepo=None, thing=None):
         return myrepo, thing
 
-    @register("repo")
+    @register("repo", "myrepo")
     def myrepo():
         return "repo!"
 

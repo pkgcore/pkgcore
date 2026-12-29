@@ -1974,18 +1974,3 @@ def test_repo_parent_outside_a_repo(tmp_path, monkeypatch, caplog):
     assert [x.path for x in node.parents] == [str(repo / "profiles" / "base")]
     assert "bad profile parent 'other:base': unknown repo 'other'" in caplog.text
     assert "bad profile parent ':base': not in a repo" in caplog.text
-
-
-class TestUserProfile:
-    def test_config_api(self):
-        assert_config_def(
-            profiles.UserProfile,
-            typename="profile",
-            args={
-                "load_profile_base": "bool",
-                "parent_path": "str",
-                "parent_profile": "str",
-                "user_path": "str",
-            },
-            required=["user_path", "parent_path", "parent_profile"],
-        )

@@ -58,7 +58,14 @@ class operations(repo_interface.operations_proxy):
         return ret
 
 
-@register("repo", args={"repos": "refs:repo"})
+@register(
+    "repo",
+    "multiplex",
+    doc="Combine multiple repositories into one.",
+    args={"repos": "refs:repo"},
+    # require repos, since it makes no sense having the object lacking that.
+    required=("repos",),
+)
 class tree(prototype.tree):
     """Repository combining multiple repos together.
 

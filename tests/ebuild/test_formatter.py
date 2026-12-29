@@ -1829,11 +1829,6 @@ class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
         )
 
 
-class TestFormatter:
-    def test_config_api(self):
-        assert_config_def(Formatter, typename="pmerge_formatter")
-
-
 class TestCountingFormatter:
     def test_config_api(self):
         assert_config_def(CountingFormatter, typename="pmerge_formatter")

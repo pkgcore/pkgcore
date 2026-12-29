@@ -10,6 +10,7 @@ __all__ = (
     "use_expand_filter",
 )
 
+import abc
 import operator
 import os
 from os.path import join as pjoin
@@ -89,28 +90,30 @@ class use_expand_filter:
         return frozenset(usel), ue_dict
 
 
-def register_configurable[T](invokable: T) -> T:
+def register_configurable[T](name: str, **kwargs) -> T:
     # pmerge formatters are special in that they don't need
     # instantiation by the config subsystem- they're more of a
     # implementation registry, rather than config.
     # Regardless, this register exists to inject a noop in
     # that addersses that.
-    configurables.register("pmerge_formatter")(invokable)
-    d = configurables.get_definition(invokable)
-    object.__setattr__(d, "callable", lambda: invokable)
-    return invokable
+    def inner(invokable):
+        configurables.register("pmerge_formatter", name)(invokable)
+        d = configurables.get_definition(invokable)
+        object.__setattr__(d, "callable", lambda: invokable)
+        return invokable
+
+    return inner
 
 
-@register_configurable
-class Formatter:
+class Formatter(abc.ABC):
     """Base Formatter class: All formatters should be subclasses of this."""
 
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
 
+    @abc.abstractmethod
     def format(self, op):
         """Formats an op. Subclasses must define this method"""
-        raise NotImplementedError(self.format)
 
     def ask(self, question, responses=None, default_answer=None, limit=3):
         return userquery(question, self.out, self.err, responses, default_answer, limit)
@@ -119,7 +122,7 @@ class Formatter:
         """Called at the end, normally for summary information"""
 
 
-@register_configurable
+@register_configurable("basic")
 class BasicFormatter(Formatter):
     """A basic formatter, intended for scripts"""
 
@@ -127,7 +130,7 @@ class BasicFormatter(Formatter):
         self.out.write(op.pkg.key)
 
 
-@register_configurable
+@register_configurable("verbose")
 class VerboseFormatter(Formatter):
     """Formatter with output forced into verbose mode."""
 
@@ -136,7 +139,7 @@ class VerboseFormatter(Formatter):
         super().__init__(**kwargs)
 
 
-@register_configurable
+@register_configurable("pkgcore")
 class PkgcoreFormatter(Formatter):
     """The original pkgcore output"""
 
@@ -152,7 +155,7 @@ class PkgcoreFormatter(Formatter):
             self.out.write(f"{op.desc.ljust(7)} {p}")
 
 
-@register_configurable
+@register_configurable("counting")
 class CountingFormatter(Formatter):
     """Subclass for formatters that count packages"""
 
@@ -204,7 +207,7 @@ class CountingFormatter(Formatter):
             self.out.write()
 
 
-@register_configurable
+@register_configurable("portage")
 class PortageFormatter(CountingFormatter):
     """Formatter designed to resemble portage output."""
 
@@ -558,6 +561,6 @@ class PortageFormatter(CountingFormatter):
                         )
 
 
-@register_configurable
+@register_configurable("portage_verbose")
 class PortageVerboseFormatter(VerboseFormatter, PortageFormatter):
     """Formatter designed to resemble portage output in verbose mode."""

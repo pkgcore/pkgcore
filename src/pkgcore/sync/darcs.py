@@ -6,7 +6,8 @@ from . import base
 
 @register(
     "syncer",
-    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+    "darcs",
+    args=base.ExternalSyncer._common_config_args,
 )
 class darcs_syncer(base.VcsSyncer):
     binary = "darcs"

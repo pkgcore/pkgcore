@@ -95,7 +95,7 @@ class TestConvertString:
             basics.convert_string(None, source["bool"], "frob")
 
     def test_section_ref(self):
-        d = configurables.Definition(lambda: None, "spoon")
+        d = configurables.Definition(lambda: None, "spoon", "spoon")
 
         target_config = central.CollapsedConfig(d, {}, None)
 
@@ -114,7 +114,7 @@ class TestConvertString:
             basics.convert_string(TestCentral(), "missing", "ref:spoon").instantiate()
 
     def test_section_refs(self):
-        d = configurables.Definition(lambda: None, "spoon")
+        d = configurables.Definition(lambda: None, "spoon", "spoon")
         config1 = central.CollapsedConfig(d, {}, None)
         config2 = central.CollapsedConfig(d, {}, None)
 

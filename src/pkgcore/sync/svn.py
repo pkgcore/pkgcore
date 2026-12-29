@@ -8,7 +8,8 @@ from . import base
 
 @register(
     "syncer",
-    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
+    "svn",
+    args=base.ExternalSyncer._common_config_args,
 )
 class svn_syncer(base.ExternalSyncer):
     binary = "svn"

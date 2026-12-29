@@ -20,6 +20,8 @@ from ..package.errors import InvalidDependency
 
 @register(
     "pkgset",
+    "file",
+    doc="A newline delimited file listing all packages of this set",
     args={"gid": "int", "location": "str", "mode": "int", "config": "global_config"},
     required=["location"],
 )
@@ -109,6 +111,8 @@ class FileList:
 
 @register(
     "pkgset",
+    "world",
+    doc="Gentoo standard world format, typically at /var/lib/portage/world",
     args={"gid": "int", "location": "str", "mode": "int", "config": "global_config"},
 )
 class WorldFile(FileList):

@@ -17,6 +17,8 @@ import subprocess
 import sys
 from importlib import import_module
 
+from snakeoil import mappings
+
 from .. import os_data
 from ..config.configurables import register
 from ..exceptions import PkgcoreUserException
@@ -55,17 +57,6 @@ class MissingBinary(SyncError):
         super().__init__(f"{msg}: {binary!r}")
 
 
-@register(
-    "syncer",
-    args={
-        "default_verbosity": "int",
-        "opts": "str",
-        "path": "str",
-        "uri": "str",
-        "usersync": "bool",
-    },
-    required=["path", "uri"],
-)
 class Syncer:
     forcable = False
 
@@ -146,14 +137,18 @@ class Syncer:
         return 0
 
 
-@register(
-    "syncer",
-    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
-)
 class ExternalSyncer(Syncer):
     """Base class for syncers that spawn a binary to do the the actual work."""
 
     binary = None
+    _common_config_args = mappings.ImmutableDict(
+        {
+            "opts": "str",
+            "path": "str",
+            "uri": "str",
+            "usersync": "bool",
+        }
+    )
 
     # external env settings passed through to syncing commands
     env_whitelist = ("SSH_AUTH_SOCK",)
@@ -224,10 +219,6 @@ class ExternalSyncer(Syncer):
             return uri
 
 
-@register(
-    "syncer",
-    args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
-)
 class VcsSyncer(ExternalSyncer):
     def _sync(self, verbosity):
         try:
@@ -277,6 +268,8 @@ def _load_syncers():
 
 @register(
     "syncer",
+    "inferred",
+    doc="Infer the type of syncer to use based on the URI.  It's strongly preferable to instead be explicit",
     args={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
     required=["basedir", "uri"],
 )

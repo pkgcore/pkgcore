@@ -22,7 +22,13 @@ from ..repository.util import get_virtual_repos
 from ..restrictions import packages, restriction, values
 
 
-@register("pkgset", args={"src": "ref:repo"}, required=["src"])
+@register(
+    "pkgset",
+    "GLSA",
+    doc="Consume the GLSA data of an ebuild repository, generating a set from it",
+    args={"src": "ref:repo"},
+    required=["src"],
+)
 class GlsaDirSet(GenericEquality):
     """generate a pkgset based on GLSA's distributed via a directory.
 
@@ -247,6 +253,8 @@ def find_vulnerable_repo_pkgs(glsa_src, repo, grouped=False, arch=None):
 
 @register(
     "pkgset",
+    "GLSA_vulnerable",
+    doc="This is a package set of which installed packages are vulnerable according to GSLA for the passed ebuild_repo",
     args={"arch": "str", "ebuild_repo": "ref:repo", "vdb": "ref:vdb"},
     required=["ebuild_repo", "vdb", "arch"],
 )

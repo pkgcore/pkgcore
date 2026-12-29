@@ -933,6 +933,8 @@ class ProfileStack:
 
 @register(
     "profile",
+    "path",
+    doc="Profile living at the given path",
     args={"basepath": "str", "load_profile_base": "bool", "profile": "str"},
     required=["basepath", "profile"],
 )
@@ -1003,6 +1005,8 @@ class UserProfileNode(ProfileNode, caching=False):
 
 @register(
     "profile",
+    "user",
+    doc="User provided profile not originating from a repo",
     args={
         "load_profile_base": "bool",
         "parent_path": "str",

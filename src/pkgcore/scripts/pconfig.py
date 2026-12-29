@@ -178,19 +178,27 @@ def describe_class_main(
 
 
 def write_type(out, type_obj):
-    out.write(f"typename is {type_obj.typename}")
+    out.write(f"type: {type_obj.typename}")
     if type_obj.doc:
+        out.write("docs:")
         for line in type_obj.doc.split("\n"):
-            out.write(line.strip(), wrap=True)
-    if type_obj.allow_unknowns:
-        out.write("values not listed are handled as strings")
-    out.write()
-    for name, typename in sorted(type_obj.args.items()):
+            out.write(line.strip(), wrap=True, prefix="  ")
+
+    out.write(
+        f"arguments:{'  values not listed are handled as strings' if type_obj.allow_unknowns else ''}"
+    )
+    if not type_obj.args:
+        return
+    # max arg length + ':  '
+    length = max(len(name) for name in type_obj.args) + 1
+    for name, typename in sorted(
+        type_obj.args.items(), key=lambda x: (x[0] not in type_obj.required, x[0])
+    ):
         if typename.startswith("lazy_ref:"):
             typename = typename[len("lazy_ref:") :]
         elif typename.startswith("lazy_refs:"):
             typename = typename[len("lazy_refs:") :]
-        out.write(f"{name}: {typename}", autoline=False)
+        out.write(f"  {(name + ':'):{length}s} {typename}", autoline=False)
         if name in type_obj.required:
             out.write(" (required)", autoline=False)
         out.write()
@@ -282,16 +290,17 @@ configurables_parser.add_argument(
 @configurables_parser.bind_main_func
 def configurables_main(options, out: snakeoil.formatters.PlainTextFormatter, _err):
     """List registered configurables."""
-    for _name, type_obj in sorted(configurables.Registry.items(), key=lambda x: x[0]):
+    is_first = True
+    for name, type_obj in sorted(configurables.Registry.items(), key=lambda x: x[0]):
         if options.typename is not None and type_obj.typename != options.typename:
             continue
-        name = type_obj.name
-        out.write(out.bold, name)
-        if (fqdn := type_obj.python_fqdn) != name:
-            out.write(out.bold, "python fqdn:", fqdn)
+        if not is_first:
+            out.write()
+            out.write()
+        is_first = False
+        out.write("name: ", out.bold, type_obj.name)
+        out.write(out.bold, "python fqdn: ", type_obj.python_fqdn)
         write_type(out, type_obj)
-        out.write()
-        out.write()
 
 
 def _dump_uncollapsed_section(config, out, err, section):

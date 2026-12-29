@@ -35,13 +35,11 @@ class Definition(Simple, GenericEquality):
     :ivar doc: description of the type, overriding the callable's docstring.
     :ivar allow_unknowns: accept settings not in ``types``, as strings.  This is rarely used, it's
         relevant to things like env variables to pass.
-    :ivar authorative: the hint is complete; skip introspection.
     :ivar raw_class: instantiation returns the callable itself, uncalled.
     """
 
     __slots__ = (
         "allow_unknowns",
-        "authorative",
         "callable",
         "doc",
         "raw_class",
@@ -76,7 +74,6 @@ class Definition(Simple, GenericEquality):
         doc: str | None = None,
         allow_unknowns: bool = False,
         raw_class: bool = False,
-        authorative: bool = True,
     ):
         self.callable = invokable
         self.typename = typename
@@ -85,7 +82,6 @@ class Definition(Simple, GenericEquality):
         self.doc = doc
         self.allow_unknowns = allow_unknowns
         self.raw_class = raw_class
-        self.authorative = authorative
 
         if disallowed := set(self.types).intersection(("class", "inherit", "default")):
             raise errors.TypeDefinitionError(

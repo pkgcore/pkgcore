@@ -27,7 +27,7 @@ class cvs_syncer(base.VcsSyncer):
     )
 
     @classmethod
-    def _parse_uri(cls, raw_uri):
+    def _parse_uri(cls, raw_uri: str):
         if not raw_uri.startswith("cvs") and not raw_uri.startswith("cvs+"):
             raise base.UriError(raw_uri, "must be cvs:// or cvs+${RSH}")
         if raw_uri.startswith("cvs://"):

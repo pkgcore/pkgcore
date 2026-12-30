@@ -15,11 +15,11 @@ class bzr_syncer(base.VcsSyncer):
 
     supported_uris = (("bzr+", 5),)
 
-    @staticmethod
-    def parse_uri(raw_uri):
-        if not raw_uri.startswith("bzr+"):
-            raise base.UriError(raw_uri, "doesn't start with bzr+")
-        return raw_uri[4:]
+    @classmethod
+    def parse_uri(cls, uri: str) -> str:
+        if not uri.startswith("bzr+"):
+            raise base.UriError(uri, "doesn't start with bzr+")
+        return uri[4:]
 
     def _initial_pull(self):
         return [self.binary_path, "branch", self.uri, self.basedir]

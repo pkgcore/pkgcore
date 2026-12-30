@@ -18,13 +18,13 @@ class hg_syncer(base.VcsSyncer):
         ("mercurial+", 5),
     )
 
-    @staticmethod
-    def parse_uri(raw_uri):
-        if raw_uri.startswith("hg+"):
-            return raw_uri[3:]
-        elif raw_uri.startswith("mercurial+"):
-            return raw_uri[len("mercurial+") :]
-        raise base.UriError(raw_uri, "doesn't start with hg+ nor mercurial+")
+    @classmethod
+    def parse_uri(cls, uri: str) -> str:
+        if uri.startswith("hg+"):
+            return uri[3:]
+        elif uri.startswith("mercurial+"):
+            return uri[len("mercurial+") :]
+        raise base.UriError(uri, "doesn't start with hg+ nor mercurial+")
 
     def _initial_pull(self):
         return [self.binary_path, "clone", self.uri, self.basedir]

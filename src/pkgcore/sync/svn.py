@@ -19,23 +19,23 @@ class svn_syncer(base.ExternalSyncer):
         ("svn+", 5),
     )
 
-    @staticmethod
-    def parse_uri(raw_uri):
-        if raw_uri.startswith("svn://"):
-            return raw_uri
-        elif raw_uri.startswith("http+svn://"):
-            return raw_uri[5:]
-        elif raw_uri.startswith("https+svn://"):
-            return raw_uri[6:]
-        elif raw_uri.startswith("svn+"):
-            if raw_uri.startswith("svn+:"):
-                raise base.UriError(raw_uri, "svn+:// isn't valid")
-            return raw_uri[4:]
+    @classmethod
+    def parse_uri(cls, uri: str) -> str:
+        if uri.startswith("svn://"):
+            return uri
+        elif uri.startswith("http+svn://"):
+            return uri[5:]
+        elif uri.startswith("https+svn://"):
+            return uri[6:]
+        elif uri.startswith("svn+"):
+            if uri.startswith("svn+:"):
+                raise base.UriError(uri, "svn+:// isn't valid")
+            return uri[4:]
         else:
-            raise base.UriError(raw_uri, "protocol unknown")
-        return raw_uri
+            raise base.UriError(uri, "protocol unknown")
+        return uri
 
-    def _sync(self, verbosity):
+    def _sync(self, verbosity, force=False):
         uri = self.uri
         if uri.startswith("svn+http://"):
             uri = uri.replace("svn+http://", "http://")

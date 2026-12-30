@@ -23,11 +23,11 @@ class sqfs_syncer(http_syncer):
         ("sqfs+https://", 5),
     )
 
-    @staticmethod
-    def parse_uri(raw_uri):
-        if raw_uri.startswith(("sqfs+http://", "sqfs+https://")):
-            return raw_uri[5:]
-        raise base.UriError(raw_uri, "unsupported URI")
+    @classmethod
+    def parse_uri(cls, uri: str) -> str:
+        if uri.startswith(("sqfs+http://", "sqfs+https://")):
+            return uri[5:]
+        raise base.UriError(uri, "unsupported URI")
 
     def _post_download(self, path):
         # TODO: verify gpg data if it exists

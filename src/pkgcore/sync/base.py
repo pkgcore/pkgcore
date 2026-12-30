@@ -9,15 +9,19 @@ __all__ = (
     "VcsSyncer",
 )
 
+
+import abc
 import os
 import pwd
 import shutil
 import stat
 import subprocess
 import sys
+import typing
 from importlib import import_module
 
 from snakeoil import mappings
+from snakeoil.klass import abstractclassvar
 
 from .. import os_data
 from ..config.configurables import register
@@ -57,14 +61,17 @@ class MissingBinary(SyncError):
         super().__init__(f"{msg}: {binary!r}")
 
 
-class Syncer:
+class Syncer(abc.ABC):
     forcable = False
 
-    supported_uris = ()
-    supported_protocols = ()
-    supported_exts = ()
+    # list of uri prefix and the 'level' of preference for using that implementation.
+    supported_uris: typing.ClassVar[tuple[tuple[str, int], ...]] = ()
+    supported_protocols: typing.ClassVar[tuple[str, ...]] = ()
+    supported_exts: typing.ClassVar[tuple[str, ...]] = ()
 
-    def __init__(self, path, uri, default_verbosity=0, usersync=False, opts=""):
+    def __init__(
+        self, path: str, uri: str, default_verbosity=0, usersync=False, opts=""
+    ):
         self.verbosity = default_verbosity
         self.usersync = usersync
         self.basedir = path.rstrip(os.path.sep) + os.path.sep
@@ -74,12 +81,12 @@ class Syncer:
             raise UriError(self.uri, "uri must not start with a hyphen")
         self.opts = opts.split()
 
-    @staticmethod
-    def parse_uri(uri):
+    @classmethod
+    def parse_uri(cls, uri: str) -> str:
         """Return the real URI with any protocol prefix stripped."""
         return uri
 
-    def split_users(self, raw_uri):
+    def split_users(self, raw_uri: str) -> tuple[int, int, str]:
         """
         :param raw_uri: string uri to split users from; harring::ferringb:pass
           for example is local user 'harring', remote 'ferringb',
@@ -113,7 +120,7 @@ class Syncer:
         except KeyError as exc:
             raise MissingLocalUser(raw_uri, str(exc))
 
-    def sync(self, verbosity: int | None = None, force=False):
+    def sync(self, verbosity: int | None = None, force=False) -> bool:
         kwds = {}
         if self.forcable and force:
             kwds["force"] = True
@@ -121,14 +128,14 @@ class Syncer:
             verbosity = self.verbosity
         return self._sync(verbosity, **kwds)
 
-    def _sync(self, verbosity: int, **kwds):
-        raise NotImplementedError(self, "_sync")
+    @abc.abstractmethod
+    def _sync(self, verbosity: int, force=False) -> bool: ...
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.__class__} syncer: {self.basedir}, {self.uri}"
 
     @classmethod
-    def supports_uri(cls, uri):
+    def supports_uri(cls, uri: str):
         for prefix, level in cls.supported_uris:
             if uri.startswith(prefix):
                 return level
@@ -140,20 +147,22 @@ class Syncer:
 class ExternalSyncer(Syncer):
     """Base class for syncers that spawn a binary to do the the actual work."""
 
-    binary = None
-    _common_config_args = mappings.ImmutableDict(
-        {
-            "opts": "str",
-            "path": "str",
-            "uri": "str",
-            "usersync": "bool",
-        }
+    binary = abstractclassvar(str)
+    _common_config_args: typing.ClassVar[mappings.ImmutableDict] = (
+        mappings.ImmutableDict(
+            {
+                "opts": "str",
+                "path": "str",
+                "uri": "str",
+                "usersync": "bool",
+            }
+        )
     )
 
     # external env settings passed through to syncing commands
-    env_whitelist = ("SSH_AUTH_SOCK",)
+    env_whitelist: typing.ClassVar[tuple[str, ...]] = ("SSH_AUTH_SOCK",)
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.env = {v: os.environ[v] for v in self.env_whitelist if v in os.environ}
 
@@ -161,13 +170,13 @@ class ExternalSyncer(Syncer):
             self.binary_path = self.require_binary(self.binary)
 
     @staticmethod
-    def require_binary(bin_name, fatal=True):
+    def require_binary(bin_name: str, fatal=True) -> str:
         if (path := shutil.which(bin_name)) is None and fatal:
             raise MissingBinary(bin_name, f"failed to find binary: {bin_name!r}")
-        return path
+        return typing.cast(str, path)
 
     @classmethod
-    def _plugin_disabled_check(cls):
+    def _plugin_disabled_check(cls) -> bool:
         disabled = getattr(cls, "_disabled", None)
         if disabled is None:
             path = getattr(cls, "binary_path", None)
@@ -182,7 +191,7 @@ class ExternalSyncer(Syncer):
                 disabled = cls._disabled = os.path.exists(path)
         return disabled
 
-    def _spawn(self, command, **kwargs):
+    def _spawn(self, command: typing.Sequence[str], **kwargs) -> int:
         # Note: stderr is explicitly forced to stdout since that's how it was originally done.
         # This can be changed w/ a discussion.
         kwargs.setdefault("stdin", subprocess.DEVNULL)
@@ -202,13 +211,13 @@ class ExternalSyncer(Syncer):
             **kwargs,
         ).returncode
 
-    def _spawn_interactive(self, command, **kwargs):
+    def _spawn_interactive(self, command: typing.Sequence[str], **kwargs) -> int:
         # Note: stderr is explicitly forced to stdout since that's how it was originally done.
         # This can be changed w/ a discussion.
         return self._spawn(command, stdin=None, **kwargs)
 
     @staticmethod
-    def _rewrite_uri_from_stat(path, uri):
+    def _rewrite_uri_from_stat(path: str, uri: str) -> str:
         chunks = uri.split("//", 1)
         if len(chunks) == 1:
             return uri
@@ -220,18 +229,18 @@ class ExternalSyncer(Syncer):
 
 
 class VcsSyncer(ExternalSyncer):
-    def _sync(self, verbosity):
+    def _sync(self, verbosity, force=False) -> bool:
         try:
             st = os.stat(self.basedir)
         except FileNotFoundError:
-            command = self._initial_pull() + self.opts
+            command = [*self._initial_pull(), *self.opts]
             chdir = None
         except OSError as exc:
             raise PathError(self.basedir, exc.strerror) from exc
         else:
             if not stat.S_ISDIR(st.st_mode):
                 raise PathError(self.basedir, "isn't a directory")
-            command = self._update_existing() + self.opts
+            command = [*self._update_existing(), *self.opts]
             chdir = self.basedir
 
         # we assume syncers support -v and -q for verbose and quiet output
@@ -243,14 +252,14 @@ class VcsSyncer(ExternalSyncer):
         ret = self._spawn_interactive(command, cwd=chdir)
         return ret == 0
 
-    def _initial_pull(self):
-        raise NotImplementedError(self, "_initial_pull")
+    @abc.abstractmethod
+    def _initial_pull(self) -> typing.Sequence[str]: ...
 
-    def _update_existing(self):
-        raise NotImplementedError(self, "_update_existing")
+    @abc.abstractmethod
+    def _update_existing(self) -> typing.Sequence[str]: ...
 
 
-def _load_syncers():
+def _load_syncers() -> typing.Iterator[type[Syncer]]:
     syncers = ("bzr", "cvs", "darcs", "git", "git_svn", "hg", "sqfs", "svn", "tar")
     for syncer in syncers:
         try:
@@ -273,7 +282,7 @@ def _load_syncers():
     args={"basedir": "str", "opts": "str", "uri": "str", "usersync": "bool"},
     required=["basedir", "uri"],
 )
-def GenericSyncer(basedir, uri, **kwargs):
+def GenericSyncer(basedir: str, uri: str, **kwargs) -> Syncer:
     """Syncer using the plugin system to find a syncer based on uri."""
     plugins = [(plug.supports_uri(uri), plug) for plug in _load_syncers()]
     plugins.sort(key=lambda x: x[0])

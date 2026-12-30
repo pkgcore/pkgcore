@@ -37,18 +37,16 @@ class tar_syncer(http_syncer, base.ExternalSyncer):
     supported_exts = (".tar.gz", ".tar.bz2", ".tar.xz")
 
     @classmethod
-    def parse_uri(cls, raw_uri):
-        if raw_uri.startswith(("tar+http://", "tar+https://")):
-            raw_uri = raw_uri[4:]
-        if raw_uri.startswith(cls.supported_protocols) and raw_uri.endswith(
-            cls.supported_exts
-        ):
-            return raw_uri
+    def parse_uri(cls, uri: str) -> str:
+        if uri.startswith(("tar+http://", "tar+https://")):
+            uri = uri[4:]
+        if uri.startswith(cls.supported_protocols) and uri.endswith(cls.supported_exts):
+            return uri
         else:
             raise base.UriError(
-                raw_uri, "unsupported compression format for tarball archive"
+                uri, "unsupported compression format for tarball archive"
             )
-        raise base.UriError(raw_uri, "unsupported URI")
+        raise base.UriError(uri, "unsupported URI")
 
     def _pre_download(self):
         # create temp file for downloading

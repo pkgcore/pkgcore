@@ -37,10 +37,14 @@ from . import base
     required=["basedir", "uri"],
 )
 class rsync_syncer(base.ExternalSyncer):
-    default_excludes: typing.ClassVar[list] = ["/distfiles", "/local", "/packages"]
-    default_includes: typing.ClassVar[list] = []
-    default_conn_timeout = 15
-    default_opts: typing.ClassVar[list] = [
+    default_excludes: typing.ClassVar[tuple[str, ...]] = (
+        "/distfiles",
+        "/local",
+        "/packages",
+    )
+    default_includes: typing.ClassVar[tuple[str, ...]] = ()
+    default_conn_timeout: typing.ClassVar[int] = 15
+    default_opts: typing.ClassVar[tuple[str, ...]] = (
         "--recursive",
         "--delete",
         "--delete-delay",
@@ -54,10 +58,10 @@ class rsync_syncer(base.ExternalSyncer):
         "--human-readable",
         "--timeout=180",
         "--whole-file",  # this one probably shouldn't be a default
-    ]
+    )
 
-    default_retries = 5
-    binary = "rsync"
+    default_retries: typing.ClassVar[int] = 5
+    binary: typing.ClassVar[str] = "rsync"
 
     @classmethod
     def _parse_uri(cls, raw_uri):
@@ -74,8 +78,8 @@ class rsync_syncer(base.ExternalSyncer):
 
     def __init__(
         self,
-        basedir,
-        uri,
+        basedir: str,
+        uri: str,
         conn_timeout=default_conn_timeout,
         usersync=False,
         compress=False,
@@ -83,7 +87,7 @@ class rsync_syncer(base.ExternalSyncer):
         includes=(),
         retries=default_retries,
         proxy=None,
-        opts=(),
+        opts: typing.Sequence[str] = (),
         extra_opts=(),
     ):
         uri = uri.rstrip(os.path.sep) + os.path.sep
@@ -102,7 +106,7 @@ class rsync_syncer(base.ExternalSyncer):
         self.retries = int(retries)
         self.use_proxy = proxy is not None
         if self.use_proxy:
-            self.env["RSYNC_PROXY"] = proxy
+            self.env["RSYNC_PROXY"] = proxy  # pyright: ignore[reportArgumentType]
         self.is_ipv6 = "--ipv6" in self.opts or "-6" in self.opts
         self.is_ipv6 = self.is_ipv6 and socket.has_ipv6
 
@@ -110,7 +114,7 @@ class rsync_syncer(base.ExternalSyncer):
     def parse_hostname(uri):
         return uri[len("rsync://") :].split("@", 1)[-1].split("/", 1)[0]
 
-    def _get_ips(self):
+    def _get_ips(self) -> typing.Iterator[str]:
         if self.use_proxy:
             # If we're using a proxy, name resolution is best left to the proxy.
             yield self.hostname
@@ -123,16 +127,13 @@ class rsync_syncer(base.ExternalSyncer):
             for ipaddr in socket.getaddrinfo(
                 self.hostname, None, af_fam, socket.SOCK_STREAM
             ):
-                if ipaddr[0] == socket.AF_INET6:
-                    yield f"[{ipaddr[4][0]}]"
-                else:
-                    yield ipaddr[4][0]
+                yield str(ipaddr[4][0])
         except OSError as e:
             raise base.SyncError(
                 f"DNS resolution failed for {self.hostname!r}: {e.strerror}"
             )
 
-    def _sync(self, verbosity):
+    def _sync(self, verbosity, force=False) -> bool:
         opts = list(self.opts)
         if self.rsh:
             opts.append("-e")
@@ -226,9 +227,9 @@ class rsync_timestamp_syncer(rsync_syncer):
         except base.SyncError:
             return False
 
-    def _sync(self, verbosity, force=False):
+    def _sync(self, verbosity, force=False) -> bool:
         doit = force or self.last_timestamp is None
-        ret = None
+        ret = False
         try:
             if not doit:
                 # try to sync the timestamp file to check the delta

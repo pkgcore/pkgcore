@@ -23,20 +23,20 @@ class git_syncer(base.VcsSyncer):
     supported_exts = (".git",)
 
     @classmethod
-    def parse_uri(cls, raw_uri):
-        if not raw_uri.startswith("git+") and not raw_uri.startswith("git://"):
-            if raw_uri.startswith(cls.supported_protocols) and raw_uri.endswith(
+    def parse_uri(cls, uri: str) -> str:
+        if not uri.startswith("git+") and not uri.startswith("git://"):
+            if uri.startswith(cls.supported_protocols) and uri.endswith(
                 cls.supported_exts
             ):
-                return raw_uri
-            raise base.UriError(raw_uri, "doesn't start with git+ or git://")
-        if raw_uri.startswith("git+"):
-            if raw_uri.startswith("git+:"):
+                return uri
+            raise base.UriError(uri, "doesn't start with git+ or git://")
+        if uri.startswith("git+"):
+            if uri.startswith("git+:"):
                 raise base.UriError(
-                    raw_uri, "need to specify the sub protocol if using git+"
+                    uri, "need to specify the sub protocol if using git+"
                 )
-            return raw_uri[4:]
-        return raw_uri
+            return uri[4:]
+        return uri
 
     def _initial_pull(self):
         return [self.binary_path, "clone", self.uri, self.basedir]

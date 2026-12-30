@@ -27,6 +27,8 @@ Removed
   subsystem.  They must now be explicitly registered by ``pkgcore.config.configurables.register``
   to be usable, and must define their API fully.  No more inference is supported.
 
+- Sync support for ``git+svn`` which allowed using git to sync from a subversion repository.
+
 -----------------------------
 pkgcore 0.12.51 (2026-11-28)
 -----------------------------

@@ -260,7 +260,7 @@ class VcsSyncer(ExternalSyncer):
 
 
 def _load_syncers() -> typing.Iterator[type[Syncer]]:
-    syncers = ("bzr", "cvs", "darcs", "git", "git_svn", "hg", "sqfs", "svn", "tar")
+    syncers = ("bzr", "cvs", "darcs", "git", "hg", "sqfs", "svn", "tar")
     for syncer in syncers:
         try:
             syncer_cls: type[Syncer] = getattr(

@@ -14,6 +14,7 @@ Finally, a portageq compatible interface is provided for several commands that
 were historically used in ebuilds.
 """
 
+import abc
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from itertools import groupby, islice
@@ -183,8 +184,9 @@ class histo_data(arghparse.ArgparseCommand):
 
         arghparse.ArgparseCommand.bind_to_parser(self, parser)
 
+    @abc.abstractmethod
     def get_data(self, repo, options):
-        raise NotImplementedError()
+        """Return (cls data mapping, unique count of packages) for the given repo."""
 
     def transform_data_to_detail(self, data):
         return data

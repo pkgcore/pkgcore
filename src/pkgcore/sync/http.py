@@ -1,4 +1,4 @@
-__all__ = ("http_syncer",)
+__all__ = ("HttpSyncer",)
 
 import os
 import ssl
@@ -12,7 +12,7 @@ from ..log import logger
 from . import base
 
 
-class http_syncer(base.Syncer):
+class HttpSyncer(base.Syncer):
     """Syncer that fetches files over HTTP(S)."""
 
     forcable = True

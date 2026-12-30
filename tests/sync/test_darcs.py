@@ -12,26 +12,26 @@ class TestDarcsSyncer:
         self.repo_path = tmp_path / "repo"
 
     def test_uri_parse(self):
-        assert darcs.darcs_syncer.parse_uri("darcs+http://dar") == "http://dar"
+        assert darcs.Syncer.parse_uri("darcs+http://dar") == "http://dar"
 
         with pytest.raises(base.UriError):
-            darcs.darcs_syncer.parse_uri("darcs://dar")
+            darcs.Syncer.parse_uri("darcs://dar")
 
         # external binary doesn't exist
         with mock.patch("shutil.which") as which:
             which.return_value = None
             with pytest.raises(base.SyncError):
-                darcs.darcs_syncer(str(self.repo_path), "darcs+http://foon.com/dar")
+                darcs.Syncer(str(self.repo_path), "darcs+http://foon.com/dar")
 
         # fake that the external binary exists
         with mock.patch("shutil.which") as which:
             which.return_value = "bzr"
-            o = darcs.darcs_syncer(str(self.repo_path), "darcs+http://dar")
+            o = darcs.Syncer(str(self.repo_path), "darcs+http://dar")
             assert o.uri == "http://dar"
 
     def test_config_api(self):
         assert_config_def(
-            darcs.darcs_syncer,
+            darcs.Syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

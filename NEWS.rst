@@ -29,6 +29,12 @@ Removed
 
 - Sync support for ``git+svn`` which allowed using git to sync from a subversion repository.
 
+Refactored
+~~~~~~~~~~
+
+- All vcs syncers are now named ``Syncer``, for example, ``pkgcore.sync.bzr.Syncer``.  This
+  does break API, but usage of it is internal- there's no external config users.
+
 -----------------------------
 pkgcore 0.12.51 (2026-11-28)
 -----------------------------

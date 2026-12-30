@@ -16,7 +16,7 @@ class TestCVSSyncer:
         with mock.patch("shutil.which") as which:
             which.return_value = None
             with pytest.raises(base.SyncError):
-                cvs.cvs_syncer(str(self.repo_path), "cvs+/bin/sh://foon.com/dar")
+                cvs.Syncer(str(self.repo_path), "cvs+/bin/sh://foon.com/dar")
 
         # fake that the external binary exists
         with mock.patch("shutil.which") as which:
@@ -28,16 +28,16 @@ class TestCVSSyncer:
             ) as require_binary:
                 require_binary.side_effect = base.MissingBinary("", "rsh")
                 with pytest.raises(base.SyncError):
-                    cvs.cvs_syncer(str(self.repo_path), "cvs+rsh://foon.com/dar")
+                    cvs.Syncer(str(self.repo_path), "cvs+rsh://foon.com/dar")
 
-            o = cvs.cvs_syncer(str(self.repo_path), "cvs://dar:module")
+            o = cvs.Syncer(str(self.repo_path), "cvs://dar:module")
             assert o.uri == ":anoncvs:dar"
             assert o.module == "module"
             assert o.rsh is None
             assert o.env["CVSROOT"] == ":anoncvs:dar"
             assert o._initial_pull()[-1] == "module"
 
-            o = cvs.cvs_syncer(str(self.repo_path), "cvs+pserver://dar:module")
+            o = cvs.Syncer(str(self.repo_path), "cvs+pserver://dar:module")
             assert o.uri == ":pserver:dar"
             assert o.module == "module"
             assert o.rsh is None
@@ -47,7 +47,7 @@ class TestCVSSyncer:
                 "pkgcore.sync.base.ExternalSyncer.require_binary"
             ) as require_binary:
                 require_binary.return_value = "/bin/sh"
-                o = cvs.cvs_syncer(str(self.repo_path), "cvs+/bin/sh://dar:module")
+                o = cvs.Syncer(str(self.repo_path), "cvs+/bin/sh://dar:module")
                 assert o.rsh == "/bin/sh"
                 assert o.uri == ":ext:dar"
                 assert o.env["CVSROOT"] == ":ext:dar"
@@ -55,7 +55,7 @@ class TestCVSSyncer:
 
     def test_config_api(self):
         assert_config_def(
-            cvs.cvs_syncer,
+            cvs.Syncer,
             typename="syncer",
             args={
                 "basedir": "str",

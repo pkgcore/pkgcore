@@ -1,4 +1,4 @@
-__all__ = ("hg_syncer",)
+__all__ = ("Syncer",)
 
 
 from ..config.configurables import register
@@ -10,7 +10,7 @@ from . import base
     "hg",
     args=base.ExternalSyncer._common_config_args,
 )
-class hg_syncer(base.VcsSyncer):
+class Syncer(base.VcsSyncer):
     binary = "hg"
 
     supported_uris = (

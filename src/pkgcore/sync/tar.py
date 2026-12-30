@@ -1,4 +1,4 @@
-__all__ = ("tar_syncer",)
+__all__ = ("Syncer",)
 
 import atexit
 import os
@@ -9,7 +9,7 @@ from functools import partial
 
 from ..config.configurables import register
 from . import base
-from .http import http_syncer
+from .http import HttpSyncer
 
 
 @register(
@@ -24,7 +24,7 @@ from .http import http_syncer
     },
     required=["basedir", "uri"],
 )
-class tar_syncer(http_syncer, base.ExternalSyncer):
+class Syncer(HttpSyncer, base.ExternalSyncer):
     binary = "tar"
 
     supported_uris = (

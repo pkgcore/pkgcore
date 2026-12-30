@@ -1,4 +1,4 @@
-__all__ = ("svn_syncer",)
+__all__ = ("Syncer",)
 
 import os
 
@@ -11,7 +11,7 @@ from . import base
     "svn",
     args=base.ExternalSyncer._common_config_args,
 )
-class svn_syncer(base.ExternalSyncer):
+class Syncer(base.ExternalSyncer):
     binary = "svn"
 
     supported_uris = (

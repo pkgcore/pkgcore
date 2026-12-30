@@ -1,4 +1,4 @@
-__all__ = ("darcs_syncer",)
+__all__ = ("Syncer",)
 
 from ..config.configurables import register
 from . import base
@@ -9,7 +9,7 @@ from . import base
     "darcs",
     args=base.ExternalSyncer._common_config_args,
 )
-class darcs_syncer(base.VcsSyncer):
+class Syncer(base.VcsSyncer):
     binary = "darcs"
 
     supported_uris = (("darcs+", 5),)

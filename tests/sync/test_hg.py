@@ -13,29 +13,29 @@ class TestHgSyncer:
         self.repo_path = tmp_path / "repo"
 
     def test_uri_parse(self):
-        assert hg.hg_syncer.parse_uri("hg+http://dar") == "http://dar"
-        assert hg.hg_syncer.parse_uri("mercurial+http://dar") == "http://dar"
+        assert hg.Syncer.parse_uri("hg+http://dar") == "http://dar"
+        assert hg.Syncer.parse_uri("mercurial+http://dar") == "http://dar"
 
         with pytest.raises(base.UriError):
-            hg.hg_syncer.parse_uri("hg://dar")
+            hg.Syncer.parse_uri("hg://dar")
 
         # external binary doesn't exist
         with mock.patch("shutil.which") as which:
             which.return_value = None
             with pytest.raises(base.SyncError):
-                hg.hg_syncer(str(self.repo_path), "hg+http://foon.com/dar")
+                hg.Syncer(str(self.repo_path), "hg+http://foon.com/dar")
 
         # fake that the external binary exists
         with mock.patch("shutil.which") as which:
             which.return_value = "hg"
-            o = hg.hg_syncer(str(self.repo_path), "hg+http://dar")
+            o = hg.Syncer(str(self.repo_path), "hg+http://dar")
             assert o.uri == "http://dar"
 
     @mock.patch("pkgcore.sync.base.subprocess.run")
     def test_sync(self, run):
         uri = "https://foo/bar"
         with mock.patch("shutil.which", return_value="hg"):
-            syncer = hg.hg_syncer(str(self.repo_path), f"hg+{uri}")
+            syncer = hg.Syncer(str(self.repo_path), f"hg+{uri}")
 
         # initial sync
         syncer.sync()
@@ -51,7 +51,7 @@ class TestHgSyncer:
 
     def test_config_api(self):
         assert_config_def(
-            hg.hg_syncer,
+            hg.Syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

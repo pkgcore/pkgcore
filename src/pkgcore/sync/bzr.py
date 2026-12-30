@@ -1,4 +1,4 @@
-__all__ = ("bzr_syncer",)
+__all__ = ("Syncer",)
 
 
 from ..config.configurables import register
@@ -10,7 +10,7 @@ from . import base
     "bzr",
     args=base.ExternalSyncer._common_config_args,
 )
-class bzr_syncer(base.VcsSyncer):
+class Syncer(base.VcsSyncer):
     binary = "bzr"
 
     supported_uris = (("bzr+", 5),)

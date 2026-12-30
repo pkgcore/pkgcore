@@ -12,26 +12,26 @@ class TestBzrSyncer:
         self.repo_path = tmp_path / "repo"
 
     def test_uri_parse(self):
-        assert bzr.bzr_syncer.parse_uri("bzr+http://dar") == "http://dar"
+        assert bzr.Syncer.parse_uri("bzr+http://dar") == "http://dar"
 
         with pytest.raises(base.UriError):
-            bzr.bzr_syncer.parse_uri("bzr://dar")
+            bzr.Syncer.parse_uri("bzr://dar")
 
         # external binary doesn't exist
         with mock.patch("shutil.which") as which:
             which.return_value = None
             with pytest.raises(base.SyncError):
-                bzr.bzr_syncer(str(self.repo_path), "bzr+http://foon.com/dar")
+                bzr.Syncer(str(self.repo_path), "bzr+http://foon.com/dar")
 
         # fake that the external binary exists
         with mock.patch("shutil.which") as which:
             which.return_value = "bzr"
-            o = bzr.bzr_syncer(str(self.repo_path), "bzr+http://dar")
+            o = bzr.Syncer(str(self.repo_path), "bzr+http://dar")
             assert o.uri == "http://dar"
 
     def test_config_api(self):
         assert_config_def(
-            bzr.bzr_syncer,
+            bzr.Syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

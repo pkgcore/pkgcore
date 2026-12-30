@@ -1,4 +1,4 @@
-__all__ = ("git_syncer",)
+__all__ = ("Syncer",)
 
 
 from ..config.configurables import register
@@ -10,7 +10,7 @@ from . import base
     "git",
     args=base.ExternalSyncer._common_config_args,
 )
-class git_syncer(base.VcsSyncer):
+class Syncer(base.VcsSyncer):
     binary = "git"
 
     supported_uris = (

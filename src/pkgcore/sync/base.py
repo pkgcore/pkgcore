@@ -263,9 +263,7 @@ def _load_syncers() -> typing.Iterator[type[Syncer]]:
     syncers = ("bzr", "cvs", "darcs", "git", "hg", "sqfs", "svn", "tar")
     for syncer in syncers:
         try:
-            syncer_cls: type[Syncer] = getattr(
-                import_module(f"pkgcore.sync.{syncer}"), f"{syncer}_syncer"
-            )
+            syncer_cls: type[Syncer] = import_module(f"pkgcore.sync.{syncer}").Syncer
         except (ImportError, AttributeError):
             continue
         if (

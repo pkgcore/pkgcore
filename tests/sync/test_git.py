@@ -13,30 +13,30 @@ class TestGitSyncer:
         self.repo_path = tmp_path / "repo"
 
     def test_uri_parse(self):
-        assert git.git_syncer.parse_uri("git+http://dar") == "http://dar"
+        assert git.Syncer.parse_uri("git+http://dar") == "http://dar"
 
         with pytest.raises(base.UriError):
-            git.git_syncer.parse_uri("git+://dar")
+            git.Syncer.parse_uri("git+://dar")
 
         # external binary doesn't exist
         with mock.patch("shutil.which") as which:
             which.return_value = None
             with pytest.raises(base.SyncError):
-                git.git_syncer(str(self.repo_path), "git+http://foon.com/dar")
+                git.Syncer(str(self.repo_path), "git+http://foon.com/dar")
 
         # fake that the external binary exists
         with mock.patch("shutil.which") as which:
             which.return_value = "git"
             for proto in ("http", "https"):
                 for uri in (f"git+{proto}://repo.git", f"{proto}://repo.git"):
-                    o = git.git_syncer(str(self.repo_path), uri)
+                    o = git.Syncer(str(self.repo_path), uri)
                     assert o.uri == f"{proto}://repo.git"
 
     @mock.patch("pkgcore.sync.base.subprocess.run")
     def test_sync(self, run):
         uri = "git://foo.git"
         with mock.patch("shutil.which", return_value="git"):
-            syncer = git.git_syncer(str(self.repo_path), uri)
+            syncer = git.Syncer(str(self.repo_path), uri)
         # initial sync
         syncer.sync()
         assert run.call_args[0] == (
@@ -51,7 +51,7 @@ class TestGitSyncer:
 
     def test_config_api(self):
         assert_config_def(
-            git.git_syncer,
+            git.Syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )
@@ -61,7 +61,7 @@ class TestGitSyncer:
 class TestGitSyncerReal:
     def test_sync(self, tmp_path):
         path = tmp_path / "repo"
-        syncer = git.git_syncer(str(path), "https://github.com/pkgcore/pkgrepo.git")
+        syncer = git.Syncer(str(path), "https://github.com/pkgcore/pkgrepo.git")
         assert syncer.sync()
         assert os.path.exists(os.path.join(path, "metadata", "layout.conf"))
         assert syncer.sync()

@@ -1,4 +1,4 @@
-__all__ = ("cvs_syncer",)
+__all__ = ("Syncer",)
 
 
 from ..config.configurables import register
@@ -18,7 +18,7 @@ from . import base
     },
     required=["basedir", "raw_uri"],
 )
-class cvs_syncer(base.VcsSyncer):
+class Syncer(base.VcsSyncer):
     binary = "cvs"
 
     supported_uris = (

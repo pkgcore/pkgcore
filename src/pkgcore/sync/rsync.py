@@ -1,5 +1,5 @@
 __all__ = (
-    "rsync_syncer",
+    "Syncer",
     "rsync_timestamp_syncer",
 )
 
@@ -36,7 +36,7 @@ from . import base
     },
     required=["basedir", "uri"],
 )
-class rsync_syncer(base.ExternalSyncer):
+class Syncer(base.ExternalSyncer):
     default_excludes: typing.ClassVar[tuple[str, ...]] = (
         "/distfiles",
         "/local",
@@ -185,7 +185,7 @@ class rsync_syncer(base.ExternalSyncer):
         "usersync": "bool",
     },
 )
-class rsync_timestamp_syncer(rsync_syncer):
+class rsync_timestamp_syncer(Syncer):
     forcable = True
     forward_sync_delay = 25 * 60  # 25 minutes
     negative_sync_delay = 60 * 60  # 60 minutes
@@ -223,7 +223,7 @@ class rsync_timestamp_syncer(rsync_syncer):
         syncer.uri = pjoin(self.uri, "metadata", "timestamp.chk")
         syncer.excludes = syncer.includes = []
         try:
-            return rsync_syncer._sync(syncer, verbosity)
+            return Syncer._sync(syncer, verbosity)
         except base.SyncError:
             return False
 

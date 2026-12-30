@@ -6,7 +6,7 @@ from unittest import mock
 import pytest
 
 from pkgcore.sync import base, rsync
-from pkgcore.sync.tar import tar_syncer
+from pkgcore.sync.tar import Syncer
 from pkgcore.test.config import assert_config_def
 
 
@@ -18,7 +18,7 @@ def fake_ips(num):
 @mock.patch("socket.getaddrinfo", return_value=fake_ips(3))
 @mock.patch("pkgcore.sync.base.subprocess.run")
 class TestRsyncSyncer:
-    _syncer_class = rsync.rsync_syncer
+    _syncer_class = rsync.Syncer
 
     @pytest.fixture(autouse=True)
     def _setup(self, tmp_path):
@@ -90,7 +90,7 @@ class TestRsyncSyncer:
 
     def test_config_api(self, run, getaddrinfo):
         assert_config_def(
-            rsync.rsync_syncer,
+            rsync.Syncer,
             typename="syncer",
             args={
                 "basedir": "str",
@@ -139,7 +139,7 @@ class TestRsyncSyncerReal:
         path = tmp_path / "repo"
         week_old = datetime.datetime.now() - datetime.timedelta(days=7)
         date_str = week_old.strftime("%Y%m%d")
-        syncer = tar_syncer(
+        syncer = Syncer(
             str(path),
             f"http://distfiles.gentoo.org/snapshots/portage-{date_str}.tar.xz",
         )

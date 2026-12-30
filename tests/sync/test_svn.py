@@ -13,23 +13,23 @@ class TestSVNSyncer:
 
     def test_uri_parse(self):
         with pytest.raises(base.UriError):
-            svn.svn_syncer.parse_uri("svn+://dar")
+            svn.Syncer.parse_uri("svn+://dar")
 
         # external binary doesn't exist
         with mock.patch("shutil.which") as which:
             which.return_value = None
             with pytest.raises(base.SyncError):
-                svn.svn_syncer(str(self.repo_path), "svn+http://foon.com/dar")
+                svn.Syncer(str(self.repo_path), "svn+http://foon.com/dar")
 
         # fake that the external binary exists
         with mock.patch("shutil.which") as which:
             which.return_value = "svn"
-            o = svn.svn_syncer(str(self.repo_path), "svn+http://dar")
+            o = svn.Syncer(str(self.repo_path), "svn+http://dar")
             assert o.uri == "http://dar"
 
     def test_config_api(self):
         assert_config_def(
-            svn.svn_syncer,
+            svn.Syncer,
             typename="syncer",
             args={"opts": "str", "path": "str", "uri": "str", "usersync": "bool"},
         )

@@ -116,11 +116,11 @@ class TestExternalSyncer:
 class TestVcsSyncer:
     def test_hyphen_uri(self, run, which, tmp_path):
         with pytest.raises(base.UriError) as excinfo:
-            git.git_syncer(str(tmp_path), "git+--upload-pack=whatever")
+            git.Syncer(str(tmp_path), "git+--upload-pack=whatever")
         assert "must not start with a hyphen" in str(excinfo.value)
 
     def test_basedir_perms_error(self, run, which, tmp_path):
-        syncer = git.git_syncer(str(tmp_path), "git://blah.git")
+        syncer = git.Syncer(str(tmp_path), "git://blah.git")
         with pytest.raises(base.PathError), mock.patch("os.stat") as stat:
             stat.side_effect = OSError("fake exception")
             syncer.sync()
@@ -128,7 +128,7 @@ class TestVcsSyncer:
     def test_basedir_is_file_error(self, run, which, tmp_path):
         repo = tmp_path / "repo"
         repo.touch()
-        syncer = git.git_syncer(str(repo), "git://blah.git")
+        syncer = git.Syncer(str(repo), "git://blah.git")
 
         # basedir gets '/' appended by default and stat errors out
         with pytest.raises(base.PathError) as excinfo:
@@ -141,14 +141,14 @@ class TestVcsSyncer:
         assert "isn't a directory" in str(excinfo.value)
 
     def test_verbose_sync(self, run, which, tmp_path):
-        syncer = git.git_syncer(str(tmp_path), "git://blah.git")
+        syncer = git.Syncer(str(tmp_path), "git://blah.git")
         syncer.sync(verbosity=1)
         assert "-v" == run.call_args[0][0][-1]
         syncer.sync(verbosity=2)
         assert "-vv" == run.call_args[0][0][-1]
 
     def test_quiet_sync(self, run, which, tmp_path):
-        syncer = git.git_syncer(str(tmp_path), "git://blah.git")
+        syncer = git.Syncer(str(tmp_path), "git://blah.git")
         syncer.sync(verbosity=-1)
         assert "-q" == run.call_args[0][0][-1]
 
@@ -159,7 +159,7 @@ class TestGenericSyncer:
             base.GenericSyncer("/", "seriouslynotaprotocol://blah/")
 
         syncer = base.GenericSyncer("/", "tar+https://blah.tar.gz")
-        assert tar.tar_syncer is syncer.__class__
+        assert tar.Syncer is syncer.__class__
 
     def test_config_api(self):
         assert_config_def(

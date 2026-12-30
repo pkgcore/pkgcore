@@ -3,30 +3,28 @@ import os
 import pytest
 
 from pkgcore.sync import base
-from pkgcore.sync.sqfs import sqfs_syncer
+from pkgcore.sync.sqfs import Syncer
 from pkgcore.test.config import assert_config_def
 
 
 class TestSqfsSyncer:
     def test_uri_parse(self):
-        assert (
-            sqfs_syncer.parse_uri("sqfs+http://repo.lzo.sqfs") == "http://repo.lzo.sqfs"
-        )
+        assert Syncer.parse_uri("sqfs+http://repo.lzo.sqfs") == "http://repo.lzo.sqfs"
 
         # missing actual URI protocol
         with pytest.raises(base.UriError):
-            sqfs_syncer.parse_uri("sqfs+://repo.lzo.sqfs")
+            Syncer.parse_uri("sqfs+://repo.lzo.sqfs")
 
         # we don't yet support autodetection from URI suffixes
         with pytest.raises(base.UriError):
-            sqfs_syncer.parse_uri("https://repo.lzo.sqfs")
+            Syncer.parse_uri("https://repo.lzo.sqfs")
 
-        o = sqfs_syncer("/tmp/foon", "sqfs+https://repo.lzo.sqfs")
+        o = Syncer("/tmp/foon", "sqfs+https://repo.lzo.sqfs")
         assert o.uri == "https://repo.lzo.sqfs"
 
     def test_config_api(self):
         assert_config_def(
-            sqfs_syncer,
+            Syncer,
             typename="syncer",
             args={
                 "basedir": "str",
@@ -43,7 +41,7 @@ class TestSqfsSyncer:
 class TestSqfsSyncerReal:
     def test_sync(self, tmp_path):
         path = tmp_path / "repo"
-        syncer = sqfs_syncer(
+        syncer = Syncer(
             str(path),
             "sqfs+http://distfiles.gentoo.org/snapshots/squashfs/gentoo-current.lzo.sqfs",
         )

@@ -1,8 +1,8 @@
-__all__ = ("sqfs_syncer",)
+__all__ = ("Syncer",)
 
 from ..config.configurables import register
 from . import base
-from .http import http_syncer
+from .http import HttpSyncer
 
 
 @register(
@@ -17,7 +17,7 @@ from .http import http_syncer
     },
     required=["basedir", "uri"],
 )
-class sqfs_syncer(http_syncer):
+class Syncer(HttpSyncer):
     supported_uris = (
         ("sqfs+http://", 5),
         ("sqfs+https://", 5),

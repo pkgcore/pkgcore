@@ -39,7 +39,7 @@ class MalformedCommand(errors.FetchError):
     required=["distdir", "command"],
     allow_unknowns=True,
 )
-class fetcher(base.fetcher):
+class fetcher(base.Fetcher):
     def __init__(
         self,
         distdir: str,

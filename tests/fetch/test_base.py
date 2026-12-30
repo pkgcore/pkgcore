@@ -24,11 +24,15 @@ known_chksum = next(x for x in handlers if x != "size")
 
 
 class TestFetcher:
+    class kls(base.Fetcher):
+        def get_path(self):
+            return "asdf"
+
     @pytest.fixture(autouse=True)
     def _setup(self, tmpdir):
         self.fp = os.path.join(str(tmpdir), "test")
         self.obj = fetchable(self.fp, chksums=chksums)
-        self.fetcher = base.fetcher()
+        self.fetcher = self.kls()
 
     def write_data(self, data=data):
         with open(self.fp, "w") as f:
@@ -37,7 +41,7 @@ class TestFetcher:
     def test__call__(self):
         l = []
 
-        class c(base.fetcher):
+        class c(self.kls):
             def fetch(self, *a, **kw):
                 l.extend((a, kw))
 

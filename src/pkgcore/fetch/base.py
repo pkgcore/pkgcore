@@ -2,8 +2,9 @@
 prototype fetcher class, all fetchers should derive from this
 """
 
-__all__ = ("fetcher",)
+__all__ = ("Fetcher",)
 
+import abc
 import os
 
 from snakeoil.chksum import MissingChksumHandler, get_chksums, get_handlers
@@ -11,7 +12,7 @@ from snakeoil.chksum import MissingChksumHandler, get_chksums, get_handlers
 from . import errors
 
 
-class fetcher:
+class Fetcher(abc.ABC):
     def _verify(self, file_location, target, all_chksums=True, handlers=None):
         """Internal function for derivatives.
 
@@ -85,6 +86,7 @@ class fetcher:
             return self.get_path(fetchable)
         return self.fetch(fetchable)
 
+    @abc.abstractmethod
     def get_path(self, fetchable):
         """
         return the on disk path to a fetchable if it's available, and fully
@@ -92,4 +94,3 @@ class fetcher:
 
         If it isn't, return None
         """
-        raise NotImplementedError(self.get_path)

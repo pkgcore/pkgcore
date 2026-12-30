@@ -1,7 +1,11 @@
+import abc
+
+from snakeoil.klass import abstractclassvar
 from snakeoil.test.argparse_helpers import Bold, Color, FakeStreamFormatter, Reset
 
 from pkgcore.ebuild.atom import atom
 from pkgcore.ebuild.formatter import (
+    Base,
     Basic,
     Counting,
     Pkgcore,
@@ -42,9 +46,11 @@ class FakeOp:
             self.desc = desc
 
 
-class BaseFormatterTest:
+class BaseTest(abc.ABC):
     prefix = ()
     suffix = ("\n",)
+
+    formatterClass = abstractclassvar(Base)
 
     def setup_method(self):
         self.fakeout = FakeStreamFormatter()
@@ -128,7 +134,7 @@ class BaseFormatterTest:
         self.assertOut(suffix=())
 
 
-class TestBasic(BaseFormatterTest):
+class TestBasic(BaseTest):
     formatterClass = Basic
 
     def test_install(self):
@@ -146,10 +152,14 @@ class TestBasic(BaseFormatterTest):
         self.assertOut("app-arch/bzip2")
 
     def test_config_api(self):
-        assert_config_def(Basic, typename="pmerge_formatter")
+        assert_config_def(
+            Basic,
+            typename="pmerge_formatter",
+            python_fqdn="pkgcore.ebuild.formatter.Basic",
+        )
 
 
-class TestPkgcore(BaseFormatterTest):
+class TestPkgcore(BaseTest):
     formatterClass = Pkgcore
 
     def test_install(self):
@@ -193,10 +203,14 @@ class TestPkgcore(BaseFormatterTest):
         self.assertOut("replace dev-util/diffball-1.1, dev-util/diffball-1.2::gentoo")
 
     def test_config_api(self):
-        assert_config_def(Pkgcore, typename="pmerge_formatter")
+        assert_config_def(
+            Pkgcore,
+            typename="pmerge_formatter",
+            python_fqdn="pkgcore.ebuild.formatter.Pkgcore",
+        )
 
 
-class CountingTest(BaseFormatterTest):
+class CountingTest(BaseTest):
     endprefix = ""
     endsuffix = "\n"
 
@@ -358,7 +372,7 @@ class CountingTest(BaseFormatterTest):
         )
 
 
-class TestPortage(BaseFormatterTest):
+class TestPortage(BaseTest):
     formatterClass = Portage
 
     def setup_method(self):
@@ -1169,7 +1183,11 @@ class TestPortage(BaseFormatterTest):
         )
 
     def test_config_api(self):
-        assert_config_def(Portage, typename="pmerge_formatter")
+        assert_config_def(
+            Portage,
+            typename="pmerge_formatter",
+            python_fqdn="pkgcore.ebuild.formatter.Portage",
+        )
 
 
 class TestPortageVerbose(TestPortage):
@@ -1756,7 +1774,11 @@ class TestPortageVerbose(TestPortage):
         self.assertOut("\nTotal: 2 packages (2 new)\n\n", suffix=[""])
 
     def test_config_api(self):
-        assert_config_def(PortageVerbose, typename="pmerge_formatter")
+        assert_config_def(
+            PortageVerbose,
+            typename="pmerge_formatter",
+            python_fqdn="pkgcore.ebuild.formatter.PortageVerbose",
+        )
 
 
 class TestPortageVerboseRepoIdFormatter(TestPortageVerbose):
@@ -1830,9 +1852,17 @@ class TestPortageVerboseRepoIdFormatter(TestPortageVerbose):
 
 class TestCounting:
     def test_config_api(self):
-        assert_config_def(Counting, typename="pmerge_formatter")
+        assert_config_def(
+            Counting,
+            typename="pmerge_formatter",
+            python_fqdn="pkgcore.ebuild.formatter.Counting",
+        )
 
 
 class TestVerbose:
     def test_config_api(self):
-        assert_config_def(Verbose, typename="pmerge_formatter")
+        assert_config_def(
+            Verbose,
+            typename="pmerge_formatter",
+            python_fqdn="pkgcore.ebuild.formatter.Verbose",
+        )

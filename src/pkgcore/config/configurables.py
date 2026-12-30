@@ -46,6 +46,7 @@ class Definition(Simple, GenericEquality):
         "args",
         "callable",
         "doc",
+        "python_fqdn",
         "required",
         "typename",
     )
@@ -77,6 +78,7 @@ class Definition(Simple, GenericEquality):
         required: typing.Sequence[str] = (),
         doc: str | None = None,
         allow_unknowns: bool = False,
+        python_fqdn: str | None = None,
     ):
         self.callable = callable
         self.typename = typename
@@ -84,6 +86,9 @@ class Definition(Simple, GenericEquality):
         self.required = tuple(required)
         self.doc = doc
         self.allow_unknowns = allow_unknowns
+        if python_fqdn is None:
+            python_fqdn = f"{self.callable.__module__}.{self.callable.__name__}"
+        self.python_fqdn = python_fqdn
         self._name = name
 
         if not typename.isidentifier():
@@ -150,10 +155,6 @@ class Definition(Simple, GenericEquality):
         if self._name is not None:
             return f"{self.typename}::{self._name}"
         return self.python_fqdn
-
-    @property
-    def python_fqdn(self) -> str:
-        return f"{self.callable.__module__}.{self.callable.__name__}"
 
     def __repr__(self):
         s = ", ".join(

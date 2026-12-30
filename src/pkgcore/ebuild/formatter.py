@@ -95,9 +95,14 @@ def register_configurable[T](name: str, **kwargs) -> T:
     # instantiation by the config subsystem- they're more of a
     # implementation registry, rather than config.
     # Regardless, this register exists to inject a noop in
-    # that addersses that.
+    # that addresses that.
     def inner(invokable):
-        configurables.register("pmerge_formatter", name)(invokable)
+        # force the fqdn name since we inject an intermediate; the resultant callable is still what it should be.
+        configurables.register(
+            "pmerge_formatter",
+            name,
+            python_fqdn=f"{invokable.__module__}.{invokable.__name__}",
+        )(invokable)
         d = configurables.get_definition(invokable)
         object.__setattr__(d, "callable", lambda: invokable)
         return invokable

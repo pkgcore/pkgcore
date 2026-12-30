@@ -63,6 +63,20 @@ class TestDefinition:
                 lambda: None, "blah", "blah", args={}, required=("x",)
             )
 
+    def test_python_fqdn(self):
+        d = configurables.Definition(
+            self.__class__,
+            "test",
+            "blah",
+        )
+        assert d.python_fqdn == f"{self.__class__.__module__}.{self.__class__.__name__}"
+        assert (
+            configurables.Definition(
+                self.__class__, "test", "blah", python_fqdn="override"
+            ).python_fqdn
+            == "override"
+        )
+
 
 class TestRegistry:
     entry1 = configurables.Definition(lambda: None, "test", "entry1")

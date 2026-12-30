@@ -11,10 +11,11 @@ __all__ = (
     "ConfigManager",
 )
 
+import dataclasses
 import typing
 import warnings
 import weakref
-from collections import defaultdict, deque, namedtuple
+from collections import defaultdict, deque
 
 from snakeoil import klass, mappings
 from snakeoil.compatibility import IGNORED_EXCEPTIONS
@@ -23,10 +24,14 @@ from pkgcore.config.configurables import Definition, get_definition
 
 from . import basics, errors
 
-_section_data = namedtuple("_section_data", ["name", "section"])
+
+@dataclasses.dataclass
+class _section_data:
+    name: str
+    section: basics.ConfigSection
 
 
-class _ConfigMapping(mappings.DictMixin):
+class TypeObjectsProxy(mappings.DictMixin):
     """Minimal dict-like wrapper returning config sections by type.
 
     Similar to :class:`mappings.LazyValDict` but __getitem__
@@ -40,14 +45,17 @@ class _ConfigMapping(mappings.DictMixin):
     __slots__ = ("manager", "typename")
     typename: str
 
-    def __init__(self, manager, typename: str) -> None:
+    def __init__(self, manager: "ConfigManager", typename: str) -> None:
         super().__init__()
         self.manager = manager
         self.typename = typename
 
     def __getitem__(self, key: str) -> typing.Any:
-        conf = self.manager.collapse_named_section(key, raise_on_missing=False)
-        if conf is None or conf.type.typename != self.typename:
+        try:
+            conf = self.manager.collapse_named_section(key)
+        except errors.MissingSection:
+            raise KeyError(key)
+        if conf.type.typename != self.typename:
             raise KeyError(key)
         return conf.instantiate()
 
@@ -65,15 +73,20 @@ class _ConfigMapping(mappings.DictMixin):
                     yield name
 
     def __contains__(self, key: str) -> bool:
-        conf = self.manager.collapse_named_section(key, raise_on_missing=False)
-        return conf is not None and conf.type.typename == self.typename
+        try:
+            conf = self.manager.collapse_named_section(key)
+        except errors.MissingSection:
+            return False
+        return conf.type.typename == self.typename
 
 
-class _ConfigStack(defaultdict[str, list[typing.Any]]):
+class _ConfigStack(defaultdict[str, list[_section_data]]):
     def __init__(self) -> None:
         super().__init__(list)
 
-    def render_value(self, manager, key: str, type_name: str) -> typing.Any | None:
+    def render_value(
+        self, manager: "ConfigManager", key: str, type_name: str
+    ) -> typing.Any | None:
         for data in self.get(key, ()):
             if key in data.section:
                 return data.section.render_value(manager, key, type_name)
@@ -107,7 +120,7 @@ class CollapsedConfig:
         self,
         type_obj: Definition,
         config: dict[str, typing.Any],
-        manager,
+        manager: "ConfigManager",
         debug: bool = False,
         default: bool = False,
     ) -> None:
@@ -239,7 +252,7 @@ class _ConfigObjMap:
         self._manager = manager
 
     def __getattr__(self, attr: str) -> typing.Any:
-        return _ConfigMapping(self._manager, attr)
+        return TypeObjectsProxy(self._manager, attr)
 
     def __getitem__(self, key: str) -> typing.Any:
         val = getattr(self._manager.objects, key, klass.sentinel)
@@ -397,13 +410,10 @@ class ConfigManager:
         """Return an iterator of all section names."""
         return iter(self.sections_lookup.keys())
 
-    def collapse_named_section(self, name: str, raise_on_missing: bool = True):
+    def collapse_named_section(self, name: str) -> CollapsedConfig:
         """Collapse a config by name, possibly returning a cached instance.
 
         @returns: :obj:`CollapsedConfig`.
-
-        If there is no section with this name a ConfigurationError is raised,
-        unless raise_on_missing is False in which case None is returned.
         """
         if name in self._refs:
             raise errors.ConfigurationError(f"Reference to {name!r} is recursive")
@@ -414,9 +424,7 @@ class ConfigManager:
                 return result
             section_stack = self.sections_lookup.get(name)
             if section_stack is None:
-                if not raise_on_missing:
-                    return None
-                raise errors.ConfigurationError(f"no section called {name!r}")
+                raise errors.MissingSection(name)
             try:
                 result = self.collapse_section(section_stack, name)
                 result.name = name

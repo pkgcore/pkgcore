@@ -53,6 +53,16 @@ class ConfigurationError(ConfigError):
         return ":\n".join(reversed(self.stack))
 
 
+class MissingSection(ConfigError):
+    """A requested section doesn't exist"""
+
+    def __init__(self, section):
+        self.section = section
+
+    def __str__(self):
+        return f"section {self.section!r} not found"
+
+
 class ParsingError(ConfigurationError, PkgcoreUserException):
     """Generic file parsing exception."""
 

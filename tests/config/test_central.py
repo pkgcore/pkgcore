@@ -465,7 +465,7 @@ def test_collapse_named_errors():
     check_error(
         "Collapsing section named 'spork':\n"
         "Failed collapsing section key 'content':\n"
-        "no section called 'ref'",
+        "section 'ref' not found",
         get_config_obj,
         manager,
         "repo",

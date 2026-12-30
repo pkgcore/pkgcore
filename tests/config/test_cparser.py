@@ -56,7 +56,7 @@ class TestConfigFromIni:
             )
         )
         section = config["test"]
-        with pytest.raises(errors.ConfigurationError):
+        with pytest.raises(errors.MissingSection):
             section.render_value(
                 central.ConfigManager([]), "ref", "ref:drawer"
             ).collapse()

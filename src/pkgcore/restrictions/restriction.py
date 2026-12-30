@@ -29,7 +29,7 @@ class base(immutable.Simple, memoize.WeaklyCachedABC):
 
     @abc.abstractmethod
     def match(self, *arg, **kwargs) -> bool:
-        raise NotImplementedError
+        """Check if the given value matches this restriction."""
 
     def force_False(self, *arg, **kwargs) -> bool:
         return not self.match(*arg, **kwargs)

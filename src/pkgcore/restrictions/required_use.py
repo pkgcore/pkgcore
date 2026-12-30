@@ -1,3 +1,4 @@
+import abc
 from collections.abc import Iterator
 from functools import lru_cache
 from typing import Protocol
@@ -21,8 +22,9 @@ def iter_flags(restrict: restriction.base) -> Iterator[str]:
 
 
 class _use_constraint(Protocol):
+    @abc.abstractmethod
     def __call__(self, on: frozenset[str]) -> bool:
-        raise NotImplementedError("Constraint", "__call__")
+        """Check if the enabled flags satisfy this constraint."""
 
 
 def __use_flags_state_any(negate: bool, vals: frozenset[str]) -> _use_constraint:

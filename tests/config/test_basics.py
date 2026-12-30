@@ -29,13 +29,6 @@ def alltypes(alist=(), astr="astr", abool=True, aref=object(), anint=3, along=3)
 
 
 class TestConfigSection:
-    def test_section_ref_collapse(self):
-        # Silly testcase just to make something drop off the --coverage radar.
-        ref = basics.LazySectionRef(None, "ref:foon")
-        pytest.raises(NotImplementedError, ref._collapse)
-        pytest.raises(NotImplementedError, ref.collapse)
-        pytest.raises(NotImplementedError, ref.instantiate)
-
     def test_basics(self):
         with pytest.raises(TypeError):
             _ = basics.ConfigSection()

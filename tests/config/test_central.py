@@ -38,7 +38,7 @@ class RemoteSource:
         return iter(("remote",))
 
     def __getitem__(self, key):
-        raise NotImplementedError()
+        raise AssertionError("this shouldn't have been called")
 
 
 def _str_exc(exc):

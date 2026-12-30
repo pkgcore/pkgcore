@@ -31,7 +31,7 @@ from . import errors
 from .configurables import register
 
 
-class LazySectionRef:
+class LazySectionRef(ABC):
     """A reference to another section, collapsed and instantiated on demand.
 
     Effectively it's the same as a `ref:` usage, it just delays instantiation until the first access.
@@ -44,13 +44,13 @@ class LazySectionRef:
         self.typename = typename.split(":", 1)[1]
         self.cached_config = None
 
+    @abstractmethod
     def _collapse(self):
         """Override this in a subclass."""
-        raise NotImplementedError(self._collapse)
 
+    @abstractmethod
     def _describe(self) -> str:
         """Override this in a subclass."""
-        raise NotImplementedError(self._describe)
 
     def collapse(self):
         """:return: :obj:`pkgcore.config.central.CollapsedConfig`."""
@@ -357,11 +357,12 @@ def parse_config_file(path: str, parser):
         raise errors.InstantiationError(f"failed opening {path!r}") from e
 
 
-class ConfigSource:
+class ConfigSource(ABC):
     description = "No description available"
 
+    @abstractmethod
     def sections(self):
-        raise NotImplementedError(self, "sections")
+        """Return the sections this source provides."""
 
 
 class GeneratedConfigSource(ConfigSource):

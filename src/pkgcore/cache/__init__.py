@@ -4,6 +4,7 @@ cache subsystem, typically used for storing package metadata
 
 __all__ = ("base", "bulk")
 
+import abc
 import math
 import operator
 import os
@@ -17,7 +18,7 @@ from ..ebuild.const import metadata_keys
 from . import errors
 
 
-class base:
+class base(abc.ABC):
     # this is for metadata/cache transfer.
     # basically flags the cache needs be updated when transfered cache to cache.
     # leave this.
@@ -129,12 +130,12 @@ class base:
             d["_eclasses_"] = self.reconstruct_eclasses(cpv, d["_eclasses_"])
         return d
 
+    @abc.abstractmethod
     def _getitem(self, cpv):
         """get cpv's values.
 
         override this in derived classess.
         """
-        raise NotImplementedError
 
     def __setitem__(self, cpv, values):
         """set a cpv to values
@@ -158,13 +159,13 @@ class base:
         self._setitem(cpv, d)
         self._sync_if_needed(True)
 
+    @abc.abstractmethod
     def _setitem(self, name, values):
         """__setitem__ calls this after readonly checks.
 
         override it in derived classes.
         note _eclasses_ key *must* be handled.
         """
-        raise NotImplementedError
 
     def __delitem__(self, cpv):
         """delete a key from the cache.
@@ -177,15 +178,16 @@ class base:
         self._delitem(cpv)
         self._sync_if_needed(True)
 
+    @abc.abstractmethod
     def _delitem(self, cpv):
         """__delitem__ calls this after readonly checks.
 
         override it in derived classes.
         """
-        raise NotImplementedError
 
+    @abc.abstractmethod
     def __contains__(self, cpv):
-        raise NotImplementedError
+        """Check if cpv is in the cache."""
 
     def has_key(self, cpv):
         return cpv in self
@@ -294,11 +296,13 @@ class bulk(base):
     def data(self):
         return self._read_data()
 
+    @abc.abstractmethod
     def _read_data(self):
-        raise NotImplementedError(self, "_read_data")
+        """Load and return the full cache mapping."""
 
+    @abc.abstractmethod
     def _write_data(self):
-        raise NotImplementedError(self, "_write_data")
+        """Write the full cache mapping out."""
 
     def __contains__(self, key):
         return key in self.data

@@ -18,7 +18,7 @@ Fixes
 ~~~~~
 
 - ``pkgcore.ebuild.ebuild_src``: accessing an invalid dependency or attribute
-  again raises the error again (Arthur Zamarin)
+  again raises the error on subsequent accesses (Arthur Zamarin)
 
 Removed
 ~~~~~~~

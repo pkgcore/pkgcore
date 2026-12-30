@@ -1,3 +1,4 @@
+import abc
 from functools import partial
 from types import SimpleNamespace
 
@@ -16,9 +17,9 @@ def fake_pkg(cat="dev-util", pkg="bsdiff", ver="1.0", **attrs):
     return SimpleNamespace(**attrs)
 
 
-class mixin:
-    def mk_inst(self):
-        raise NotImplementedError(self, "mk_inst")
+class mixin(abc.ABC):
+    @abc.abstractmethod
+    def mk_inst(self): ...
 
     def test_setattr(self):
         with pytest.raises(AttributeError):
@@ -30,20 +31,19 @@ class mixin:
 
 
 class TestBasePkg(mixin):
-    mk_inst = kls = staticmethod(base.base)
+    class kls(base.base):
+        @property
+        def versioned_atom(self):
+            raise AssertionError("shouldn't be triggered")
 
-    def test_properties(self):
-        o = self.kls()
-        for f in ("versioned_atom", "unversioned_atom"):
-            with pytest.raises(NotImplementedError):
-                getattr(o, f)
-            with pytest.raises(AttributeError):
-                o.__setattr__(f, "a")
-            with pytest.raises(AttributeError):
-                o.__delattr__(f)
+        @property
+        def unversioned_atom(self):
+            raise AssertionError("shouldn't be triggered")
+
+    mk_inst = kls
 
     def test_getattr(self):
-        class Class(base.base):
+        class Class(self.kls):
             __slotting_intentionally_disabled__ = True
             _get_attr = {str(x): partial((lambda a, s: a), x) for x in range(10)}
             _get_attr["a"] = lambda s: "foo"

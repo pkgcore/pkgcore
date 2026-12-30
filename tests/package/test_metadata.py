@@ -17,6 +17,14 @@ def make_pkg_kls(attrs=(), callbacks={}):
             self._kwds = kwds
             self._fetch_called = False
 
+        @property
+        def versioned_atom(self):
+            raise AssertionError("not implemented, shouldn't be triggered in test")
+
+        @property
+        def unversioned_atom(self):
+            raise AssertionError("not implemented, shouldn't be triggered in test")
+
         __setattr__ = object.__setattr__
 
     class metadata_pkg(metadata.DeriveMetadataKls(simple_pkg)):

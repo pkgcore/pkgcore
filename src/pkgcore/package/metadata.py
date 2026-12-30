@@ -2,6 +2,7 @@
 
 __all__ = ("DeriveMetadataKls", "factory", "package")
 
+import abc
 from weakref import WeakValueDictionary
 
 from snakeoil import klass
@@ -75,12 +76,12 @@ def DeriveMetadataKls(original_kls):
         def slotted_atom(self):
             return atom(f"{self.key}:{self.slot}")
 
+        @abc.abstractmethod
         def _fetch_metadata(self):
             """Pull the metadata for this package.
 
             Must be overridden in derivatives.
             """
-            raise NotImplementedError
 
         def add_format_triggers(self, op_inst, format_op_inst, engine_inst):
             pass

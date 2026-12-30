@@ -25,6 +25,14 @@ class FakePkg(base):
     __setattr__ = object.__setattr__
     __getattr__ = dynamic_getattr_dict
 
+    @property
+    def versioned_atom(self):
+        raise AssertionError("not implemented, shouldn't be triggered in test")
+
+    @property
+    def unversioned_atom(self):
+        raise AssertionError("not implemented, shouldn't be triggered in test")
+
     def __lt__(self, other):
         return self.ver < other.ver
 

@@ -5,6 +5,7 @@ Right now, doesn't provide much, need to change that down the line
 
 __all__ = ("DynamicGetattrSetter", "base", "dynamic_getattr_dict", "wrapper")
 
+import abc
 import itertools
 import typing
 
@@ -16,7 +17,7 @@ from ..operations import format
 from . import errors
 
 
-class base(immutable.Strict):
+class base(immutable.Strict, abc.ABC):
     built = False
     configurable = False
     _operations = format.operations
@@ -25,12 +26,14 @@ class base(immutable.Strict):
     _get_attr: typing.ClassVar[dict] = {}
 
     @property
+    @abc.abstractmethod
     def versioned_atom(self):
-        raise NotImplementedError(self, "versioned_atom")
+        """atom matching this exact version"""
 
     @property
+    @abc.abstractmethod
     def unversioned_atom(self):
-        raise NotImplementedError(self, "unversioned_atom")
+        """atom matching any version of this package"""
 
     def operations(self, domain, **kwds):
         return self._operations(domain, self, **kwds)
@@ -107,7 +110,10 @@ def dynamic_getattr_dict(self, attr):
         raise base_errors.PermissionDenied(self.path, write=False) from e
 
 
-class DynamicGetattrSetter(type):
+# TODO: move this into a snakeoil.klass equivalent. It's meta voodoo, but it
+# is the fastest form of a jit_attr possible.  It however requires class level
+# participation.  Also, find a better name.
+class DynamicGetattrSetter(abc.ABCMeta):
     """Metaclass utilizing __getattr__ to JIT generate attributes and store them.
 
     Consider `snakeoil.klass.jit_attr` for comparison; that pseudo property
@@ -162,4 +168,4 @@ class DynamicGetattrSetter(type):
         class_dict["_get_attr"] = d
         class_dict.setdefault("__getattr__", dynamic_getattr_dict)
 
-        return type.__new__(cls, name, bases, class_dict)
+        return super().__new__(cls, name, bases, class_dict)

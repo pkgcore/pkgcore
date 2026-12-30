@@ -6,7 +6,7 @@ import importlib
 import typing
 from collections.abc import Mapping
 
-from snakeoil.klass import GenericEquality
+from snakeoil.klass import GenericEquality, get_attrs_of
 from snakeoil.klass.immutable import Simple
 from snakeoil.python_namespaces import import_submodules_of
 
@@ -153,6 +153,14 @@ class Definition(Simple, GenericEquality):
     @property
     def python_fqdn(self) -> str:
         return f"{self.callable.__module__}.{self.callable.__name__}"
+
+    def __repr__(self):
+        s = ", ".join(
+            f"{name}={val!r}"
+            for name, val in get_attrs_of(self)
+            if name not in ("callable", "typename", "name")
+        )
+        return f"{self.__class__.__name__}({self.callable!r}, {self.typename!r}, {self.name!r}{s})"
 
 
 register = Definition.from_decorator

@@ -247,7 +247,7 @@ def test_parse_config_file(tmp_path):
 
     assert_config_def(
         basics.parse_config_file,
-        typename="configsection",
+        typename="config_section",
         args={"parser": "callable", "path": "str"},
         required=["path", "parser"],
     )

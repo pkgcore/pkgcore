@@ -297,7 +297,7 @@ def test_raises():
 
 
 def test_autoexec():
-    @register("configsection", "autoloader")
+    @register("config_section", "autoloader")
     def autoloader():
         return {
             "spork": basics.HardCodedConfigSection({"class": repo, "cache": "test"})
@@ -322,7 +322,7 @@ def test_autoexec():
 def test_reload():
     mod_dict = {"class": repo, "cache": "test"}
 
-    @register("configsection", "autoloader")
+    @register("config_section", "autoloader")
     def autoloader():
         return {"spork": basics.HardCodedConfigSection(mod_dict)}
 
@@ -474,7 +474,7 @@ def test_collapse_named_errors():
 
 
 def test_recursive_autoload():
-    @register("configsection", "autoloader")
+    @register("config_section", "autoloader")
     def autoloader():
         return {
             "autoload-sub": basics.HardCodedConfigSection({"class": autoloader}),
@@ -793,7 +793,7 @@ def test_instantiate_broken_ref():
 
 
 def test_autoload_instantiationerror():
-    @register("configsection", "broken")
+    @register("config_section", "broken")
     def broken():
         raise errors.ComplexInstantiationError("broken")
 

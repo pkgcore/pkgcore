@@ -379,7 +379,7 @@ class ConfigManager:
                     f"Failed collapsing autoload section {name!r}"
                 ) from e
 
-            if collapsed.type.typename != "configsection":
+            if collapsed.type.typename != "config_section":
                 raise errors.ConfigurationError(
                     f"Section {name!r} is marked as autoload but "
                     f"type is {collapsed.type.typename}, not configsection"
@@ -390,7 +390,7 @@ class ConfigManager:
                 raise
             except Exception as e:
                 raise errors.AutoloadInstantiationError(name) from e
-            if collapsed.type.typename == "configsection":
+            if collapsed.type.typename == "config_section":
                 self._integrate_config_source(instance)
 
     def sections(self) -> typing.Iterator[str]:

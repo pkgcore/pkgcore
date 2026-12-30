@@ -344,7 +344,7 @@ AutoConfigSection = partial(DictConfigSection, convert_hybrid)
 
 
 @register(
-    "configsection",
+    "config_section",
     "parse_config_file",
     args={"parser": "callable", "path": "str"},
     required=["path", "parser"],

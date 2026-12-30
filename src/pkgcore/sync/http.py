@@ -15,6 +15,10 @@ from . import base
 class HttpSyncer(base.Syncer):
     """Syncer that fetches files over HTTP(S)."""
 
+    # tar.Syncer also inherits ExternalSyncer, and python disallows multiple bases with
+    # nonempty slots.  Thus derivatives must add '_download' and 'basename' to their slots.
+    __slots__ = ()
+
     forcable = True
 
     def __init__(self, basedir, uri, dest=None, **kwargs):

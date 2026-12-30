@@ -61,6 +61,16 @@ class MissingBinary(SyncError):
 
 
 class Syncer(abc.ABC, immutable.Simple):
+    __slots__ = (
+        "basedir",
+        "gid",
+        "opts",
+        "uid",
+        "uri",
+        "usersync",
+        "verbosity",
+    )
+
     forcable: typing.ClassVar[bool] = False
 
     # list of uri prefix and the 'level' of preference for using that implementation.
@@ -146,6 +156,11 @@ class Syncer(abc.ABC, immutable.Simple):
 class ExternalSyncer(Syncer):
     """Base class for syncers that spawn a binary to do the the actual work."""
 
+    __slots__ = (
+        "binary_path",
+        "env",
+    )
+
     binary = abstractclassvar(str)
     _common_config_args: typing.ClassVar[mappings.ImmutableDict] = (
         mappings.ImmutableDict(
@@ -164,9 +179,7 @@ class ExternalSyncer(Syncer):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.env = {v: os.environ[v] for v in self.env_whitelist if v in os.environ}
-
-        if not hasattr(self, "binary_path"):
-            self.binary_path = self.require_binary(self.binary)
+        self.binary_path = self.require_binary(self.binary)
 
     @staticmethod
     def require_binary(bin_name: str, fatal=True) -> str:
@@ -176,19 +189,7 @@ class ExternalSyncer(Syncer):
 
     @classmethod
     def _plugin_disabled_check(cls) -> bool:
-        disabled = getattr(cls, "_disabled", None)
-        if disabled is None:
-            path = getattr(cls, "binary_path", None)
-            if path is None:
-                if cls.binary is None:
-                    disabled = cls._disabled = True
-                else:
-                    disabled = cls._disabled = (
-                        cls.require_binary(cls.binary, fatal=False) is None
-                    )
-            else:
-                disabled = cls._disabled = os.path.exists(path)
-        return disabled
+        return cls.require_binary(cls.binary, fatal=False) is None
 
     def _spawn(self, command: typing.Sequence[str], **kwargs) -> int:
         # Note: stderr is explicitly forced to stdout since that's how it was originally done.
@@ -228,6 +229,8 @@ class ExternalSyncer(Syncer):
 
 
 class VcsSyncer(ExternalSyncer):
+    __slots__ = ()
+
     def _sync(self, verbosity, force=False) -> bool:
         try:
             st = os.stat(self.basedir)

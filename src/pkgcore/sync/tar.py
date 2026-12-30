@@ -25,6 +25,15 @@ from .http import HttpSyncer
     required=["basedir", "uri"],
 )
 class Syncer(HttpSyncer, base.ExternalSyncer):
+    # _download and basename are HttpSyncer's; see the comment there.
+    __slots__ = (
+        "_download",
+        "basename",
+        "tarball",
+        "tempdir",
+        "tempdir_old",
+    )
+
     binary = "tar"
 
     supported_uris = (

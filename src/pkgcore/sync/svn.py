@@ -12,6 +12,8 @@ from . import base
     args=base.ExternalSyncer._common_config_args,
 )
 class Syncer(base.ExternalSyncer):
+    __slots__ = ()
+
     binary = "svn"
 
     supported_uris = (

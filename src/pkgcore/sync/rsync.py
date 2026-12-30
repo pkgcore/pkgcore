@@ -37,6 +37,16 @@ from . import base
     required=["basedir", "uri"],
 )
 class Syncer(base.ExternalSyncer):
+    __slots__ = (
+        "excludes",
+        "hostname",
+        "includes",
+        "is_ipv6",
+        "retries",
+        "rsh",
+        "use_proxy",
+    )
+
     default_excludes: typing.ClassVar[tuple[str, ...]] = (
         "/distfiles",
         "/local",
@@ -186,6 +196,8 @@ class Syncer(base.ExternalSyncer):
     },
 )
 class rsync_timestamp_syncer(Syncer):
+    __slots__ = ("last_timestamp",)
+
     forcable = True
     forward_sync_delay = 25 * 60  # 25 minutes
     negative_sync_delay = 60 * 60  # 60 minutes

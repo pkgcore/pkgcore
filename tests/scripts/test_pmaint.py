@@ -85,6 +85,11 @@ def make_domain(repo=None, binpkg=None, vdb=None):
 
 
 class FakeSyncer(base.Syncer):
+    __slots__ = (
+        "succeed",
+        "synced",
+    )
+
     def __init__(self, *args, **kwargs):
         self.succeed = kwargs.pop("succeed", True)
         super().__init__(*args, **kwargs)

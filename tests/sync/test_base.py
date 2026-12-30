@@ -14,6 +14,8 @@ existing_uid = pwd.getpwnam(existing_user).pw_uid
 
 class TestSyncer:
     class kls(base.Syncer):
+        __slots__ = ()
+
         def _sync(self, *args, **kwargs):
             return True
 
@@ -76,6 +78,8 @@ def test_require_binary_skips_cwd(tmp_path, monkeypatch):
 @mock.patch("shutil.which")
 class TestExternalSyncer:
     class kls(base.ExternalSyncer):
+        __slots__ = ()
+
         def _sync(self, *args, **kwargs):
             return True
 

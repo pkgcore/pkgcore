@@ -10,6 +10,8 @@ from . import base
     args=base.ExternalSyncer._common_config_args,
 )
 class Syncer(base.VcsSyncer):
+    __slots__ = ()
+
     binary = "darcs"
 
     supported_uris = (("darcs+", 5),)

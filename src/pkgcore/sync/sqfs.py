@@ -18,6 +18,12 @@ from .http import HttpSyncer
     required=["basedir", "uri"],
 )
 class Syncer(HttpSyncer):
+    # _download and basename are HttpSyncer's; see the comment there.
+    __slots__ = (
+        "_download",
+        "basename",
+    )
+
     supported_uris = (
         ("sqfs+http://", 5),
         ("sqfs+https://", 5),

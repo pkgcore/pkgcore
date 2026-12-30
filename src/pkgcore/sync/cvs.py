@@ -19,6 +19,11 @@ from . import base
     required=["basedir", "raw_uri"],
 )
 class Syncer(base.VcsSyncer):
+    __slots__ = (
+        "module",
+        "rsh",
+    )
+
     binary = "cvs"
 
     supported_uris = (

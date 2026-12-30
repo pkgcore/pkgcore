@@ -2,20 +2,19 @@ from snakeoil.test.argparse_helpers import Bold, Color, FakeStreamFormatter, Res
 
 from pkgcore.ebuild.atom import atom
 from pkgcore.ebuild.formatter import (
-    BasicFormatter,
-    CountingFormatter,
-    Formatter,
-    PkgcoreFormatter,
-    PortageFormatter,
-    PortageVerboseFormatter,
-    VerboseFormatter,
+    Basic,
+    Counting,
+    Pkgcore,
+    Portage,
+    PortageVerbose,
+    Verbose,
 )
 from pkgcore.test.config import assert_config_def
 from pkgcore.test.misc import FakePkg, FakeRepo
 
 
 # These two are probably unnecessary with ferringb's changes to
-# PkgcoreFormatter, but as he's the one that uses it there's no point fixing
+# Pkgcore, but as he's the one that uses it there's no point fixing
 # what ain't broke. --charlie
 class FakeMutatedPkg(FakePkg):
     def __str__(self):
@@ -129,8 +128,8 @@ class BaseFormatterTest:
         self.assertOut(suffix=())
 
 
-class TestBasicFormatter(BaseFormatterTest):
-    formatterClass = BasicFormatter
+class TestBasic(BaseFormatterTest):
+    formatterClass = Basic
 
     def test_install(self):
         # Make sure we ignore versions...
@@ -147,11 +146,11 @@ class TestBasicFormatter(BaseFormatterTest):
         self.assertOut("app-arch/bzip2")
 
     def test_config_api(self):
-        assert_config_def(BasicFormatter, typename="pmerge_formatter")
+        assert_config_def(Basic, typename="pmerge_formatter")
 
 
-class TestPkgcoreFormatter(BaseFormatterTest):
-    formatterClass = PkgcoreFormatter
+class TestPkgcore(BaseFormatterTest):
+    formatterClass = Pkgcore
 
     def test_install(self):
         self.formatter.format(FakeOp(FakeEbuildSrc("dev-util/diffball-1.0")))
@@ -194,10 +193,10 @@ class TestPkgcoreFormatter(BaseFormatterTest):
         self.assertOut("replace dev-util/diffball-1.1, dev-util/diffball-1.2::gentoo")
 
     def test_config_api(self):
-        assert_config_def(PkgcoreFormatter, typename="pmerge_formatter")
+        assert_config_def(Pkgcore, typename="pmerge_formatter")
 
 
-class CountingFormatterTest(BaseFormatterTest):
+class CountingTest(BaseFormatterTest):
     endprefix = ""
     endsuffix = "\n"
 
@@ -359,8 +358,8 @@ class CountingFormatterTest(BaseFormatterTest):
         )
 
 
-class TestPortageFormatter(BaseFormatterTest):
-    formatterClass = PortageFormatter
+class TestPortage(BaseFormatterTest):
+    formatterClass = Portage
 
     def setup_method(self):
         pkg = FakeMutatedPkg("app-arch/bzip2-1.0.1-r1", slot="0")
@@ -1170,10 +1169,10 @@ class TestPortageFormatter(BaseFormatterTest):
         )
 
     def test_config_api(self):
-        assert_config_def(PortageFormatter, typename="pmerge_formatter")
+        assert_config_def(Portage, typename="pmerge_formatter")
 
 
-class TestPortageVerboseFormatter(TestPortageFormatter):
+class TestPortageVerbose(TestPortage):
     def newFormatter(self, **kwargs):
         kwargs.setdefault("verbosity", 1)
         kwargs.setdefault("unstable_arch", "~amd64")
@@ -1757,10 +1756,10 @@ class TestPortageVerboseFormatter(TestPortageFormatter):
         self.assertOut("\nTotal: 2 packages (2 new)\n\n", suffix=[""])
 
     def test_config_api(self):
-        assert_config_def(PortageVerboseFormatter, typename="pmerge_formatter")
+        assert_config_def(PortageVerbose, typename="pmerge_formatter")
 
 
-class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
+class TestPortageVerboseRepoIdFormatter(TestPortageVerbose):
     suffix = [Color("fg", "cyan"), " [1]\n"]
 
     def setup_method(self):
@@ -1829,11 +1828,11 @@ class TestPortageVerboseRepoIdFormatter(TestPortageVerboseFormatter):
         )
 
 
-class TestCountingFormatter:
+class TestCounting:
     def test_config_api(self):
-        assert_config_def(CountingFormatter, typename="pmerge_formatter")
+        assert_config_def(Counting, typename="pmerge_formatter")
 
 
-class TestVerboseFormatter:
+class TestVerbose:
     def test_config_api(self):
-        assert_config_def(VerboseFormatter, typename="pmerge_formatter")
+        assert_config_def(Verbose, typename="pmerge_formatter")

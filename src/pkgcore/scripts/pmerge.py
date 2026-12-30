@@ -31,23 +31,23 @@ pmerge_config = (
     {
         "basic": ConfigSectionFromStringDict(
             {
-                "class": "pkgcore.ebuild.formatter.BasicFormatter",
+                "class": "pkgcore.ebuild.formatter.Basic",
             }
         ),
         "pkgcore": ConfigSectionFromStringDict(
             {
-                "class": "pkgcore.ebuild.formatter.PkgcoreFormatter",
+                "class": "pkgcore.ebuild.formatter.Pkgcore",
             }
         ),
         "portage": ConfigSectionFromStringDict(
             {
-                "class": "pkgcore.ebuild.formatter.PortageFormatter",
+                "class": "pkgcore.ebuild.formatter.Portage",
                 "default": "True",
             }
         ),
         "portage-verbose": ConfigSectionFromStringDict(
             {
-                "class": "pkgcore.ebuild.formatter.PortageVerboseFormatter",
+                "class": "pkgcore.ebuild.formatter.PortageVerbose",
             }
         ),
     },

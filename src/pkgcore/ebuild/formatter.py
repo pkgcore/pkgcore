@@ -1,12 +1,12 @@
 """pmerge formatting module"""
 
 __all__ = (
-    "BasicFormatter",
-    "CountingFormatter",
-    "Formatter",
-    "PkgcoreFormatter",
-    "PortageFormatter",
-    "PortageVerboseFormatter",
+    "Base",
+    "Basic",
+    "Counting",
+    "Pkgcore",
+    "Portage",
+    "PortageVerbose",
     "use_expand_filter",
 )
 
@@ -105,7 +105,7 @@ def register_configurable[T](name: str, **kwargs) -> T:
     return inner
 
 
-class Formatter(abc.ABC):
+class Base(abc.ABC):
     """Base Formatter class: All formatters should be subclasses of this."""
 
     def __init__(self, **kwargs):
@@ -123,7 +123,7 @@ class Formatter(abc.ABC):
 
 
 @register_configurable("basic")
-class BasicFormatter(Formatter):
+class Basic(Base):
     """A basic formatter, intended for scripts"""
 
     def format(self, op):
@@ -131,7 +131,7 @@ class BasicFormatter(Formatter):
 
 
 @register_configurable("verbose")
-class VerboseFormatter(Formatter):
+class Verbose(Base):
     """Formatter with output forced into verbose mode."""
 
     def __init__(self, **kwargs):
@@ -140,7 +140,7 @@ class VerboseFormatter(Formatter):
 
 
 @register_configurable("pkgcore")
-class PkgcoreFormatter(Formatter):
+class Pkgcore(Base):
     """The original pkgcore output"""
 
     def format(self, op):
@@ -156,7 +156,7 @@ class PkgcoreFormatter(Formatter):
 
 
 @register_configurable("counting")
-class CountingFormatter(Formatter):
+class Counting(Base):
     """Subclass for formatters that count packages"""
 
     def __init__(self, **kwargs):
@@ -208,7 +208,7 @@ class CountingFormatter(Formatter):
 
 
 @register_configurable("portage")
-class PortageFormatter(CountingFormatter):
+class Portage(Counting):
     """Formatter designed to resemble portage output."""
 
     def __init__(self, **kwargs):
@@ -562,5 +562,5 @@ class PortageFormatter(CountingFormatter):
 
 
 @register_configurable("portage_verbose")
-class PortageVerboseFormatter(VerboseFormatter, PortageFormatter):
+class PortageVerbose(Verbose, Portage):
     """Formatter designed to resemble portage output in verbose mode."""

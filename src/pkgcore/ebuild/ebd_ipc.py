@@ -1,3 +1,4 @@
+import abc
 import argparse
 import grp
 import itertools
@@ -84,7 +85,7 @@ class IpcArgumentParser(arghparse.ArgumentParser):
         raise IpcCommandError(msg)
 
 
-class IpcCommand:
+class IpcCommand(abc.ABC):
     """Commands sent from the bash side of the ebuild daemon to run."""
 
     # argument parser for internal options
@@ -169,9 +170,9 @@ class IpcCommand:
                 raise UnknownArguments(unknown)
         return args
 
+    @abc.abstractmethod
     def run(self, args):
         """Run the requested IPC command."""
-        raise NotImplementedError
 
     def read(self):
         """Read a line from the ebuild daemon."""

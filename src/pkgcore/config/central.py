@@ -235,17 +235,6 @@ class CollapsedConfig:
 
         return self._instance
 
-    def __getstate__(self) -> dict[str, typing.Any]:
-        d = self.__dict__.copy()
-        # pull actual value from weakref
-        d["manager"] = d["manager"]()
-        return d
-
-    def __setstate__(self, state: dict[str, typing.Any]) -> None:
-        self.__dict__ = state.copy()
-        # reset weakref
-        self.__dict__["manager"] = weakref.ref(self.__dict__["manager"])
-
 
 class _ConfigObjMap:
     def __init__(self, manager):
@@ -259,14 +248,6 @@ class _ConfigObjMap:
         if val is None:
             raise KeyError(key)
         return val
-
-    def __getstate__(self) -> dict[str, typing.Any]:
-        # Explicitly defined to force pickling to work as expected without
-        # trying to pull __getstate__ from _ConfigMapping due to __getattr__.
-        return self.__dict__.copy()
-
-    def __setstate__(self, state: dict[str, typing.Any]) -> None:
-        self.__dict__.update(state)
 
 
 class CompatConfigManager:

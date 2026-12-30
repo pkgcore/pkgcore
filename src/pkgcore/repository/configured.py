@@ -4,6 +4,7 @@ wrap a repository, binding configuration to pkgs returned from the repository
 
 __all__ = ("tree",)
 
+import abc
 from functools import partial
 
 import snakeoil.klass
@@ -14,7 +15,7 @@ from ..package.conditionals import make_wrapper
 from . import prototype
 
 
-class tree(prototype.tree):
+class tree(prototype.tree, abc.ABC):
     configured = True
     operations_kls = operations_proxy
 
@@ -38,8 +39,9 @@ class tree(prototype.tree):
             kls_injections=pkg_kls_injections,
         )
 
+    @abc.abstractmethod
     def _get_pkg_kwds(self, pkg):
-        raise NotImplementedError
+        """Return the kewargs used to wrap a pkg"""
 
     def package_class(self, pkg):
         return self._pkg_klass(pkg, **self._get_pkg_kwds(pkg))

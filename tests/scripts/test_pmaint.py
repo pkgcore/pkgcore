@@ -91,7 +91,8 @@ class FakeSyncer(base.Syncer):
         self.synced = False
 
     def _sync(self, verbosity, **kwds):
-        self.synced = True
+        # syncer's are immutable, thus the setattr bypass
+        object.__setattr__(self, "synced", True)
         return self.succeed
 
 

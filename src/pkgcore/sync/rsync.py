@@ -219,13 +219,14 @@ class rsync_timestamp_syncer(Syncer):
         for the full sync.
         """
         syncer = copy.copy(self)
-        syncer.basedir = path
-        syncer.uri = pjoin(self.uri, "metadata", "timestamp.chk")
-        syncer.excludes = syncer.includes = []
-        try:
-            return Syncer._sync(syncer, verbosity)
-        except base.SyncError:
-            return False
+        with syncer.__allow_mutation__():
+            syncer.basedir = path
+            syncer.uri = pjoin(self.uri, "metadata", "timestamp.chk")
+            syncer.excludes = syncer.includes = []
+            try:
+                return Syncer._sync(syncer, verbosity)
+            except base.SyncError:
+                return False
 
     def _sync(self, verbosity, force=False) -> bool:
         doit = force or self.last_timestamp is None
@@ -249,7 +250,8 @@ class rsync_timestamp_syncer(Syncer):
                 return True
             ret = super()._sync(verbosity)
             # force a reset of the timestamp
-            self.last_timestamp = self.current_timestamp()
+            with self.__allow_mutation__():
+                self.last_timestamp = self.current_timestamp()
         finally:
             if not ret:
                 # ensure the timestamp is back to the old

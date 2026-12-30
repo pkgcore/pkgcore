@@ -104,8 +104,9 @@ class TestExternalSyncer:
         which.side_effect = lambda x: x
 
         o = self.kls(self.repo_path, "http://dar")
-        o.uid = 1234
-        o.gid = 2345
+        with o.__allow_mutation__():
+            o.uid = 1234
+            o.gid = 2345
         o._spawn("cmd")
         assert run.call_args[1]["user"] == o.uid
         assert run.call_args[1]["group"] == o.gid
@@ -135,7 +136,8 @@ class TestVcsSyncer:
             syncer.sync()
 
         # remove trailing slash from basedir and file check catches it instead
-        syncer.basedir = str(repo)
+        with syncer.__allow_mutation__():
+            syncer.basedir = str(repo)
         with pytest.raises(base.PathError) as excinfo:
             syncer.sync()
         assert "isn't a directory" in str(excinfo.value)

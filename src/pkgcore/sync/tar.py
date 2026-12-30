@@ -48,6 +48,7 @@ class Syncer(HttpSyncer, base.ExternalSyncer):
             )
         raise base.UriError(uri, "unsupported URI")
 
+    @base.ExternalSyncer.__allow_mutation_wrapper__
     def _pre_download(self):
         # create temp file for downloading
         self.tarball = tempfile.NamedTemporaryFile()  # noqa: SIM115 (kept open across methods, closed via atexit below)

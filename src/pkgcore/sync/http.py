@@ -21,6 +21,7 @@ class HttpSyncer(base.Syncer):
         self.basename = os.path.basename(uri)
         super().__init__(basedir, uri, **kwargs)
 
+    @base.Syncer.__allow_mutation_wrapper__
     def _sync(self, verbosity, force=False, **kwargs):
         dest = self._pre_download()
 

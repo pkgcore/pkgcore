@@ -9,7 +9,6 @@ __all__ = (
     "VcsSyncer",
 )
 
-
 import abc
 import os
 import pwd
@@ -21,7 +20,7 @@ import typing
 from importlib import import_module
 
 from snakeoil import mappings
-from snakeoil.klass import abstractclassvar
+from snakeoil.klass import abstractclassvar, immutable
 
 from .. import os_data
 from ..config.configurables import register
@@ -61,8 +60,8 @@ class MissingBinary(SyncError):
         super().__init__(f"{msg}: {binary!r}")
 
 
-class Syncer(abc.ABC):
-    forcable = False
+class Syncer(abc.ABC, immutable.Simple):
+    forcable: typing.ClassVar[bool] = False
 
     # list of uri prefix and the 'level' of preference for using that implementation.
     supported_uris: typing.ClassVar[tuple[tuple[str, int], ...]] = ()

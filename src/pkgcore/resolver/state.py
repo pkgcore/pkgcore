@@ -11,6 +11,8 @@ __all__ = (
     "replace_op",
 )
 
+import abc
+
 from snakeoil.containers import RefCountingSet
 
 from .pigeonholes import PigeonHoledSlots
@@ -104,7 +106,7 @@ class ops_sequence:
         return bool(self._ops)
 
 
-class base_op_state:
+class base_op_state(abc.ABC):
     __slots__ = ("choices", "force", "pkg")
     internal = False
 
@@ -122,11 +124,13 @@ class base_op_state:
     def __repr__(self):
         return f"<{self.__class__.__name__} choices={self.choices!r} pkg={self.pkg!r} force={self.force} @#{id(self):x}>"
 
+    @abc.abstractmethod
     def apply(self, plan):
-        raise NotImplementedError(self, "apply")
+        """Apply this operation to the plan."""
 
+    @abc.abstractmethod
     def revert(self, plan):
-        raise NotImplementedError(self, "revert")
+        """Undo this operation from the plan."""
 
 
 class add_op(base_op_state):
@@ -258,7 +262,7 @@ class replace_op(base_op_state):
         )
 
 
-class blocker_base_op:
+class blocker_base_op(abc.ABC):
     __slots__ = ("blocker", "choices", "key")
     desc = None
     internal = True
@@ -277,11 +281,13 @@ class blocker_base_op:
     def __repr__(self):
         return f"<{self.__class__.__name__} choices={self.choices!r} blocker={self.blocker!r} key={self.key!r} @#{id(self):x}>"
 
+    @abc.abstractmethod
     def apply(self, plan):
-        raise NotImplementedError(self, "apply")
+        """Apply this operation to the plan."""
 
+    @abc.abstractmethod
     def revert(self, plan):
-        raise NotImplementedError(self, "revert")
+        """Undo this operation from the plan."""
 
 
 class incref_forward_block_op(blocker_base_op):

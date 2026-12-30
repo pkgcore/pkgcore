@@ -4,17 +4,18 @@ repository modifications (installing, removing, replacing)
 
 __all__ = ("Failure", "base", "install", "replace", "uninstall")
 
+import abc
 import shutil
 import tempfile
 import typing
 
 from snakeoil import osutils
-from snakeoil.dependant_methods import ForcedDepends
 
 from ..exceptions import PkgcoreException
 from ..log import logger
 from ..merge.engine import MergeEngine
 from ..package.mutated import MutatedPkg
+from ..util.dependant_methods import ABCForcedDepends
 
 
 class fake_lock:
@@ -29,7 +30,7 @@ class Failure(PkgcoreException):
     pass
 
 
-class base(metaclass=ForcedDepends):
+class base(metaclass=ABCForcedDepends):
     stage_depends: typing.ClassVar[dict] = {}
 
     stage_hooks: typing.ClassVar[list] = []
@@ -47,14 +48,17 @@ class base(metaclass=ForcedDepends):
         if self.lock is None:
             self.lock = fake_lock()
 
+    @abc.abstractmethod
     def create_op(self):
-        raise NotImplementedError(self, "create_op")
+        """Create the format operation, storing it as format_op."""
 
+    @abc.abstractmethod
     def create_repo_op(self):
-        raise NotImplementedError(self, "create_repo_op")
+        """Create the repository operation, storing it as repo_op."""
 
+    @abc.abstractmethod
     def create_engine(self):
-        raise NotImplementedError(self, "create_repo_op")
+        """Return the merge engine to use for this operation."""
 
     def _create_tempspace(self):
         location = self.domain.pm_tmpdir

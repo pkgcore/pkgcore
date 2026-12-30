@@ -12,12 +12,12 @@ __all__ = (
     "uninstall",
 )
 
+import abc
 import typing
 from functools import cached_property, partial
 
 from snakeoil import klass
 from snakeoil.currying import post_curry
-from snakeoil.dependant_methods import ForcedDepends
 
 from .. import operations as operations_mod
 from ..exceptions import PkgcoreException
@@ -25,6 +25,7 @@ from ..log import logger
 from ..package.mutated import MutatedPkg
 from ..restrictions import packages
 from ..sync import base as _sync_base
+from ..util.dependant_methods import ABCForcedDepends
 from . import observer as observer_mod
 from . import regen
 
@@ -41,7 +42,7 @@ class Failure(PkgcoreException):
     pass
 
 
-class base(metaclass=ForcedDepends):
+class base(metaclass=ABCForcedDepends):
     stage_depends: typing.ClassVar[dict] = {}
 
     def __init__(self, repo, observer):
@@ -57,8 +58,9 @@ class base(metaclass=ForcedDepends):
         self.lock.acquire_write_lock()
         return True
 
+    @abc.abstractmethod
     def finalize_data(self):
-        raise NotImplementedError(self, "finalize_data")
+        """Finalize the changes made to the repository."""
 
     def finish(self):
         self.lock.release_write_lock()
@@ -84,8 +86,9 @@ class install(base):
         self.repo.notify_add_package(self.new_pkg)
         return True
 
+    @abc.abstractmethod
     def add_data(self):
-        raise NotImplementedError(self, "add_data")
+        """Add the new package to the repository."""
 
     def _update_pkg_contents(self, contents):
         self.new_pkg = MutatedPkg(self.new_pkg, {"contents": contents})
@@ -109,8 +112,9 @@ class uninstall(base):
         self.repo.notify_remove_package(self.old_pkg)
         return True
 
+    @abc.abstractmethod
     def remove_data(self):
-        raise NotImplementedError(self, "remove_data")
+        """Remove the old package from the repository."""
 
 
 class replace(install, uninstall):

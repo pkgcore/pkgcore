@@ -22,6 +22,7 @@ __all__ = (
     "unmerge",
 )
 
+import abc
 import os
 import platform
 import re
@@ -52,7 +53,7 @@ UNINSTALLING_MODES = (const.REPLACE_MODE, const.UNINSTALL_MODE)
 INSTALLING_MODES = (const.REPLACE_MODE, const.INSTALL_MODE)
 
 
-class base:
+class base(abc.ABC):
     """base trigger class
 
     :ivar required_csets: If None, all csets are passed in, else it must be a
@@ -119,8 +120,9 @@ class base:
     def _get_csets(required_csets, csets):
         return [csets[x] for x in required_csets]
 
+    @abc.abstractmethod
     def trigger(self, engine, csets):
-        raise NotImplementedError(self, "trigger")
+        """Do the work of this trigger; invoked via __call__."""
 
     def __call__(self, engine, csets):
         """execute the trigger"""
@@ -139,8 +141,9 @@ class base:
 
 
 class ThreadedTrigger(base):
+    @abc.abstractmethod
     def identify_work(self, engine, *csets):
-        raise NotImplementedError(self, "identify_work")
+        """Return an iterable of the work to spread across threads."""
 
     def _run_job(self, observer, functor, args, kwds):
         try:

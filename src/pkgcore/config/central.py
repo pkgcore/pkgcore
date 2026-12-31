@@ -236,7 +236,7 @@ class CollapsedConfig:
         return self._instance
 
 
-class _ConfigObjMap:
+class ObjectsMappingProxy:
     def __init__(self, manager):
         self._manager = manager
 
@@ -287,6 +287,10 @@ class ConfigManager:
     See the config doc for implementation particulars.
     """
 
+    # Cache mapping confname to CollapsedConfig.
+    rendered_sections: dict[str, CollapsedConfig]
+    sections_lookup: defaultdict[str, deque]
+
     def __init__(self, configs=(), debug: bool = False):
         """Initialize.
 
@@ -303,7 +307,7 @@ class ConfigManager:
         self.debug = debug
         self.reload()
         # cycle...
-        self.objects = _ConfigObjMap(self)
+        self.objects = ObjectsMappingProxy(self)
 
     def _compat_mangle_config(self, config):
         if hasattr(config, "sections"):
@@ -462,7 +466,7 @@ class ConfigManager:
             self, "inherit-only", "bool"
         )
 
-    def collapse_section(self, sections, _name: str | None = None):
+    def collapse_section(self, sections, _name: str | None = None) -> CollapsedConfig:
         """Collapse a ConfigSection to a :obj:`CollapsedConfig`."""
 
         if self._section_is_inherit_only(sections[0]) and sections[0].render_value(

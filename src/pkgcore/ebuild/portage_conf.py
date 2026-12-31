@@ -81,7 +81,7 @@ def find_config_dir() -> str:
     return STUB_CONFIG_DIR
 
 
-class ParseConfig(configparser.ConfigParser):
+class ReposConfParser(configparser.ConfigParser):
     """Custom ConfigParser class to support returning dict objects."""
 
     def parse_file(self, f, reset=True):
@@ -361,7 +361,7 @@ class PortageConfig(DictMixin):
         main_defaults = {}
         repos = {}
 
-        parser = ParseConfig()
+        repos_parser = ReposConfParser()
 
         for fp in sorted_scan(
             os.path.realpath(path),
@@ -374,7 +374,7 @@ class PortageConfig(DictMixin):
             try:
                 with open(fp) as f:
                     had_repo_conf = True
-                    defaults, repo_confs = parser.parse_file(f)
+                    defaults, repo_confs = repos_parser.parse_file(f)
             except PermissionError as e:
                 raise base_errors.PermissionDenied(fp, write=False) from e
             except OSError as e:

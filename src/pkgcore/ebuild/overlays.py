@@ -32,7 +32,7 @@ from .. import const
 from ..exceptions import PkgcoreUserException
 from ..fs.livefs import sorted_scan
 from ..log import logger
-from .portage_conf import ParseConfig
+from .portage_conf import ReposConfParser
 from .repo_objs import RepoConfig
 
 REPOSITORIES_XML_URI = "https://api.gentoo.org/overlays/repositories.xml"
@@ -142,7 +142,7 @@ def configured_repos(path: str) -> dict[str, dict[str, str]]:
     Locations are resolved the way :py:class:`PortageConfig` resolves them, so
     that they can be compared against one another.
     """
-    parser = ParseConfig()
+    parser = ReposConfParser()
     repos: dict[str, dict[str, str]] = {}
     for fp in sorted_scan(
         os.path.realpath(path), follow_symlinks=True, hidden=False, backup=False

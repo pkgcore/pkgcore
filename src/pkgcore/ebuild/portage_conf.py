@@ -184,6 +184,20 @@ class PortageConfig(DictMixin):
 
         repos_conf_defaults, repos_conf = self.load_repos_conf()
 
+        pkgdir = make_conf.get("PKGDIR")
+        if pkgdir and pkgdir not in repos_conf and os.path.isdir(pkgdir):
+            pkgdir = os.path.realpath(pkgdir)
+            for repo in repos_conf.values():
+                if os.path.realpath(repo["location"]) == pkgdir:
+                    pkgdir = repo["location"]
+                    break
+            else:
+                repos_conf[pkgdir] = {
+                    "repo-type": self._supported_repo_types["binpkg-v1"],
+                    "location": pkgdir,
+                }
+            make_conf["PKGDIR"] = pkgdir
+
         self["ebuild-repo-common"] = basics.AutoConfigSection(
             {
                 "class": "pkgcore.ebuild.repository.tree",

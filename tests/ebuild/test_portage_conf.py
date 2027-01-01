@@ -10,7 +10,9 @@ import pytest
 from pkgcore import const
 from pkgcore import exceptions as base_errors
 from pkgcore.config import errors as config_errors
+from pkgcore.config import load_config
 from pkgcore.ebuild.portage_conf import PortageConfig, SecurityUpgradesViaProfile
+from pkgcore.merge.triggers import SavePkg
 from pkgcore.test.config import assert_config_def
 
 load_make_conf = PortageConfig.load_make_conf
@@ -64,6 +66,37 @@ class TestMakeConf:
 
 
 class TestReposConf:
+    @pytest.mark.parametrize("configured", [False, True])
+    def test_pkgdir(self, tmp_path, configured):
+        pkgdir = tmp_path / "packages"
+        pkgdir.mkdir()
+        (tmp_path / "make.conf").write_text(
+            f'PKGDIR="{pkgdir}/"\nFEATURES="buildpkg"\n'
+        )
+        repo = pjoin(const.DATA_PATH, "stubrepo")
+        repos = f"[gentoo]\nlocation = {repo}\n"
+        if configured:
+            repos += f"[custom]\nlocation = {pkgdir}\nrepo-type = binpkg-v1\n"
+        (tmp_path / "repos.conf").write_text(repos)
+
+        config = load_config(
+            location=str(tmp_path),
+            profile_override=pjoin(repo, "profiles/default"),
+            user_conf_file=None,
+            system_conf_file=None,
+        )
+        domain = config.get_default("domain")
+        assert "buildpkg" in domain.features
+        binary_repos = domain.binary_repos_raw
+        assert len(binary_repos) == 1
+        target = binary_repos[str(pkgdir)]
+        assert target.location == str(pkgdir)
+        if configured:
+            assert target.repo_id == "custom"
+        assert [t.target_repo for t in domain.triggers if isinstance(t, SavePkg)] == [
+            target
+        ]
+
     def test_load_defaults(self):
         _, global_repos_conf = load_repos_conf(pjoin(const.CONFIG_PATH, "repos.conf"))
         assert "gentoo" in global_repos_conf
